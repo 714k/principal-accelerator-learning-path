@@ -53,7 +53,7 @@ Conservar el orden de secciones de la sesión. Dentro de **cada** capítulo desa
 1. Título natural `Tema principal: ...` o `Subtema N: ...` (H2/H3 según jerarquía, nunca H1 adicional).
 2. `Síntesis en 30 segundos`: **tres ideas propias de ese capítulo**, no las tres de la sesión repetidas.
 3. Objetivo propio del capítulo y conocimientos necesarios, solo cuando aporten.
-4. `Conceptos del tema principal` o `Conceptos del subtema N`: cada concepto aparece como `Nombre: definición`, más **ejemplo propio inequívoco** que muestra ese concepto en un sistema externo concreto; diferenciarlos entre Staff→Principal, FPA y AIPE cuando sean pertinentes sin mezclarlos en una lista horizontal.
+4. `Conceptos del tema principal` o `Conceptos del subtema N` **antes de desarrollar el mecanismo**: cada término que el título o los primeros pasos necesiten aparece como `Nombre: Es un/una...`, más **ejemplo propio inequívoco** que muestra ese concepto en un sistema de software concreto; diferenciarlos entre Staff→Principal, FPA y AIPE cuando sean pertinentes sin mezclarlos en una lista horizontal. Si el capítulo trata «Límites y recuperación», explicar allí mismo qué límite y qué recuperación se estudian. Profundizar después de la primera explicación guiada.
 5. Teoría desarrollada: componentes, entradas, estados, contratos, mecanismos, respuestas y excepciones, alternativas y trade-offs, con explicaciones secuenciales y código cuando corresponda.
 6. **Al menos un diagrama propio, técnico, explicado y situado junto al mecanismo de ese capítulo**, escrito en Mermaid fuente y publicado como SVG responsive accesible; diagramas adicionales para mecanismos complejos. No sustituirlo con el mapa general.
 7. Ejemplo resuelto en un dominio externo, consecuencias de producción y verificación.
@@ -67,9 +67,13 @@ Conservar el orden de secciones de la sesión. Dentro de **cada** capítulo desa
 
 ### Ejemplo de escritura visible (sin IDs ni comillas angulares)
 
-**Ownership:** responsabilidad identificable de mantener y revisar un componente. **Ejemplo:** el equipo responsable de una API pública revisa un cambio de campo antes de publicarlo porque tres clientes dependen de él.
+**Ownership: Es una responsabilidad asignada a una persona o equipo para mantener y revisar una parte concreta del sistema.**
 
-**Excepción documentada:** permiso acotado para no cumplir temporalmente una regla general, con causa, responsable y revisión. **Ejemplo:** un consumidor heredado conserva un import interno durante una migración registrada y con fecha de revisión.
+**Ejemplo:** el equipo responsable de una API pública revisa un cambio de campo antes de publicarlo porque tres aplicaciones consumidoras dependen de ese campo. La responsabilidad es de ese equipo; la modificación y sus consecuencias se pueden comprobar en los consumidores.
+
+**Excepción documentada: Es un permiso limitado para apartarse temporalmente de una regla, con motivo, responsable y fecha de revisión.**
+
+**Ejemplo:** una aplicación heredada conserva una importación interna durante una migración. El responsable registra qué aplicación la usa, por qué aún no puede eliminarla y cuándo revisará el permiso; sin esa información sería una infracción sin seguimiento.
 
 El primer ejemplo enseña *responsabilidad* y el segundo enseña *excepción*; no intercambiar ejemplos o repetir una misma descripción para todos los conceptos.
 
@@ -89,6 +93,6 @@ PA-S003, sección 8 (antes punto 13): **Integración entre AI Product Engineerin
 
 **Frontend Platform Architecture**
 
-**Contrato de componente:** interfaz pública que establece las entradas, eventos y comportamiento que un consumidor puede utilizar.
+**Contrato de componente: Es una interfaz pública que especifica qué entradas, eventos y comportamientos puede usar una aplicación consumidora.**
 
 **Ejemplo:** un botón de un Design System recibe el estado deshabilitado y emite un evento de activación; una aplicación consumidora no necesita acceder a su implementación interna.

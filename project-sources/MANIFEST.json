@@ -39,8 +39,8 @@
     },
     {
       "filename": "01-PROJECT-INSTRUCTIONS.md",
-      "bytes": 14335,
-      "git_blob_sha1": "15f4e2445ca8b4f985f541e5c5baf911bf76e4fe"
+      "bytes": 15030,
+      "git_blob_sha1": "202732fb1b89407d9332a1ba9e2f02320165365e"
     },
     {
       "filename": "02-LEARNER-CONTEXT.md",
@@ -54,8 +54,8 @@
     },
     {
       "filename": "04-SESSION-TEMPLATE.md",
-      "bytes": 10887,
-      "git_blob_sha1": "b739c1ed08cf60c6512ce559eead937be8a05726"
+      "bytes": 11512,
+      "git_blob_sha1": "9a0a4adc378df59e03127ac98ef54570416e4f37"
     },
     {
       "filename": "05-LEARNING-METHODOLOGY.md",
@@ -84,8 +84,8 @@
     },
     {
       "filename": "10-DECISION-LOG.md",
-      "bytes": 19039,
-      "git_blob_sha1": "df63b2c4f3dff2d68e33e1b451f04bd4b0456e66"
+      "bytes": 22398,
+      "git_blob_sha1": "affb23842e659fe2a6d37db9de771e2d5f5f67d2"
     },
     {
       "filename": "11-CODEX-GUIDELINES.md",
@@ -104,8 +104,8 @@
     },
     {
       "filename": "14-ACCELERATED-LEARNING-UX.md",
-      "bytes": 7675,
-      "git_blob_sha1": "36edcb2ad4be92c1bcfacabe8af456ed17cd39ce"
+      "bytes": 8908,
+      "git_blob_sha1": "8adecb80f355aa840107206fa367279812cd7899"
     },
     {
       "filename": "15-ADAPTIVE-LEARNING-EXPERIENCE.md",
@@ -114,28 +114,28 @@
     },
     {
       "filename": "16-EDITORIAL-REVIEW-PROTOCOL.md",
-      "bytes": 15693,
-      "git_blob_sha1": "50cf9c81a2dfaf205d0349fb8b92ee604932414b"
+      "bytes": 17348,
+      "git_blob_sha1": "3deb19dd3245b98ad711f8a28d074ca6d29e6ae9"
     },
     {
       "filename": "17-VISUAL-LEARNING-STUDIO-INTERACTIVE.md",
-      "bytes": 10123,
-      "git_blob_sha1": "561f512f5527a18fcc58e4a2d7b7014450285f09"
+      "bytes": 11376,
+      "git_blob_sha1": "1e48ddafb270ba611e3dde34b641a1621310ebd1"
     },
     {
       "filename": "18-SESSION-DELIVERY-CONTRACT.md",
-      "bytes": 8158,
-      "git_blob_sha1": "c7f63ae9026f4572dbce07a6341427db002fe8e1"
+      "bytes": 8756,
+      "git_blob_sha1": "bc2399a3ed550160bf1146ee17f81eabcaf5749a"
     },
     {
       "filename": "19-HTML-SESSION-STANDARD.md",
-      "bytes": 7732,
-      "git_blob_sha1": "95add1b16e1104dceee1c77131ddc7d5ec4b2305"
+      "bytes": 8348,
+      "git_blob_sha1": "4e4dd4d0674c0620e01b457bbc3c98e354da4e26"
     },
     {
       "filename": "20-SESSION-VALIDATION-CONTRACT.md",
-      "bytes": 4490,
-      "git_blob_sha1": "a097ef6f7957ea0c9a67f41491966dcce844cdc9"
+      "bytes": 5585,
+      "git_blob_sha1": "068fd34d7efc6e3ebcbc925fa4274d55f2fa322c"
     },
     {
       "filename": "21-SESSION-DELIVERABLES-CONTRACT.md",
@@ -144,13 +144,13 @@
     },
     {
       "filename": "22-ACADEMIC-DEPTH-CONTRACT.md",
-      "bytes": 4650,
-      "git_blob_sha1": "93dd49ec0b585c4d1e575ab750ddf94e3fb4bf1d"
+      "bytes": 7701,
+      "git_blob_sha1": "883f6b6b91136cf5f78b088f9a99dbfae491af7e"
     },
     {
       "filename": "23-SESSION-GENERATION-PIPELINE.md",
-      "bytes": 5730,
-      "git_blob_sha1": "54450b30b2706a8407a470e0f3cae328ff801c62"
+      "bytes": 6387,
+      "git_blob_sha1": "9dcda36b0bcc3d99d05680825cce19ef0514daf5"
     },
     {
       "filename": "BUILD-HTML-REFERENCE.py",
