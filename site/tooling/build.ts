@@ -24,7 +24,7 @@ import { renderPortfolio } from '../../apps/portfolio/src/portfolio.ts';
 import { renderS002Html, assertS002HtmlPair } from './pa-s002-html.ts';
 import { renderS001Html, assertS001HtmlPair } from './pa-s001-html.ts';
 import { renderS003 } from './pa-s003.ts';
-import { renderS004 } from './pa-s004.ts';
+import { renderS004Html, assertS004HtmlPair } from './pa-s004-html.ts';
 import { renderS005Html, assertS005HtmlPair } from './pa-s005-html.ts';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const output = resolve(root, 'dist');
@@ -53,14 +53,15 @@ const s003 = {
   en: readFileSync(resolve(root, 'site/content/canonical/PA-S003-theory-en.md'), 'utf8'),
 };
 const s004 = {
-  es: readFileSync(resolve(root, 'site/content/canonical/PA-S004-theory-es.md'), 'utf8'),
-  en: readFileSync(resolve(root, 'site/content/canonical/PA-S004-theory-en.md'), 'utf8'),
+  es: readFileSync(resolve(root, 'site/content/canonical/PA-S004-session-es.html'), 'utf8'),
+  en: readFileSync(resolve(root, 'site/content/canonical/PA-S004-session-en.html'), 'utf8'),
 };
 const s005 = {
   es: readFileSync(resolve(root, 'site/content/canonical/PA-S005-session-es.html'), 'utf8'),
   en: readFileSync(resolve(root, 'site/content/canonical/PA-S005-session-en.html'), 'utf8'),
 };
 assertS002HtmlPair(s002Html.es, s002Html.en);
+assertS004HtmlPair(s004.es, s004.en);
 assertS005HtmlPair(s005.es, s005.en);
 const pages = pairs.flatMap((pair) => [pair.es, pair.en]);
 const progress = readFileSync(resolve(root, 'project-sources/07-PROGRESS.md'), 'utf8');
@@ -160,6 +161,16 @@ try {
           base,
           pairs.map((pair) => ({ route: pair.route, page: pair[lang] })),
           sourceSession[lang],
+          [
+            {
+              id: 'PA-S004',
+              title:
+                lang === 'es'
+                  ? 'Design System, Design Tokens y fundamentos de accesibilidad'
+                  : 'Design Systems, Design Tokens, and Accessibility Fundamentals',
+              source: s004[lang],
+            },
+          ],
         ),
       ),
     );
@@ -170,7 +181,7 @@ try {
     emit(`${lang}/sessions/index.html`, sessionsIndex(lang, base));
     emit(`${lang}/sessions/PA-S002/index.html`, renderS002Html(s002Html[lang], lang, base));
     emit(`${lang}/sessions/PA-S003/index.html`, renderS003(s003[lang], lang, base));
-    emit(`${lang}/sessions/PA-S004/index.html`, renderS004(s004[lang], lang, base));
+    emit(`${lang}/sessions/PA-S004/index.html`, renderS004Html(s004[lang], lang, base));
     emit(`${lang}/sessions/PA-S005/index.html`, renderS005Html(s005[lang], lang, base));
     emit(`${lang}/projects/index.html`, projectsIndex(lang, base));
     for (const p of pairs) {

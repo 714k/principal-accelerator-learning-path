@@ -17,9 +17,14 @@ function strings(value: unknown): string[] {
 function htmlSessionSearchSections(source: string): { id: string; title: string; text: string }[] {
   const visible = source.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ');
   const sections = [
-    ...[
-      ...visible.matchAll(/<section\b[^>]*\bid="([^"]+)"[^>]*\bdata-section="([^"]+)"[^>]*>/g),
-    ].map((match) => ({ index: match.index!, id: match[1]!, openingTagLength: match[0].length })),
+    ...[...visible.matchAll(/<section\b[^>]*>/g)]
+      .filter((match) => /\bdata-section="[^"]+"/.test(match[0]))
+      .map((match) => ({
+        index: match.index!,
+        id: match[0].match(/\bid="([^"]+)"/)?.[1] ?? '',
+        openingTagLength: match[0].length,
+      }))
+      .filter((section) => section.id),
     ...[
       ...visible.matchAll(/<div\b[^>]*class="session-intro-component"[^>]*\bid="([^"]+)"[^>]*>/g),
     ].map((match) => ({ index: match.index!, id: match[1]!, openingTagLength: match[0].length })),
@@ -52,6 +57,7 @@ export function searchIndex(
   base: string,
   pages: { route: string; page: Page }[],
   canonicalSession?: string,
+  supplementalSessions: { id: string; title: string; source: string }[] = [],
 ): SearchEntry[] {
   const es = lang === 'es';
   const root = `${base}${lang}/`;
@@ -192,6 +198,17 @@ export function searchIndex(
         context: es ? 'Fuente de ' + page.title : 'Source for ' + page.title,
         href: `${href}#ref-${reference.id}`,
         text: `${reference.id} ${reference.url}`,
+      });
+    }
+  }
+  for (const chapter of supplementalSessions) {
+    const href = `${root}sessions/${chapter.id}/`;
+    for (const section of htmlSessionSearchSections(chapter.source)) {
+      entries.push({
+        title: section.title,
+        context: `${chapter.id} · ${chapter.title}`,
+        href: `${href}#${section.id}`,
+        text: section.text,
       });
     }
   }

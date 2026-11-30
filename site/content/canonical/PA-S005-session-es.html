@@ -5355,22 +5355,22 @@ function resolve(variants: Variant[], locale: string, slug: string) {
       ><input type="checkbox" data-study-id="PA-S005:review:01" /> Distingo internacionalización y
       localización.</label
     ><label
-      ><input type="checkbox" data-study-id="PA-S005:review:01" /> Puedo explicar idioma, locale,
+      ><input type="checkbox" data-study-id="PA-S005:review:02" /> Puedo explicar idioma, locale,
       moneda y zona horaria.</label
     ><label
-      ><input type="checkbox" data-study-id="PA-S005:review:01" /> Diseño IDs y variantes de
+      ><input type="checkbox" data-study-id="PA-S005:review:03" /> Diseño IDs y variantes de
       contenido con revisión.</label
     ><label
-      ><input type="checkbox" data-study-id="PA-S005:review:01" /> Resuelvo rutas y anchors por
+      ><input type="checkbox" data-study-id="PA-S005:review:04" /> Resuelvo rutas y anchors por
       identidad.</label
     ><label
-      ><input type="checkbox" data-study-id="PA-S005:review:01" /> Defino fallback y rechazo
+      ><input type="checkbox" data-study-id="PA-S005:review:05" /> Defino fallback y rechazo
       faltantes críticos.</label
     ><label
-      ><input type="checkbox" data-study-id="PA-S005:review:01" /> Preservo estado y manejo errores
+      ><input type="checkbox" data-study-id="PA-S005:review:06" /> Preservo estado y manejo errores
       de almacenamiento.</label
     ><label
-      ><input type="checkbox" data-study-id="PA-S005:review:01" /> Compruebo nombres accesibles,
+      ><input type="checkbox" data-study-id="PA-S005:review:07" /> Compruebo nombres accesibles,
       idioma y dirección.</label
     >
     <p id="storage-status" aria-live="polite"></p>
@@ -5384,58 +5384,48 @@ function resolve(variants: Variant[], locale: string, slug: string) {
       <span class="section-number" aria-hidden="true">Sección 13</span
       ><span class="section-title">Criterios de éxito</span>
     </h2>
-    <div class="session-table-scroll" tabindex="0" role="region" aria-label="Tabla desplazable">
-      <table>
-        <caption>
-          Criterios de éxito
-        </caption>
-        <thead>
-          <tr>
-            <th scope="col">Competencia</th>
-            <th scope="col">Evidencia esperada</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>
-              <label
-                ><input type="checkbox" data-study-id="PA-S005:success:01" /> L1 Explicar</label
-              >
-            </td>
-            <td>Distinguir locale, identidad y fallback con un caso nuevo.</td>
-          </tr>
-          <tr>
-            <td>
-              <label
-                ><input type="checkbox" data-study-id="PA-S005:success:02" /> L2 Implementar</label
-              >
-            </td>
-            <td>Resolver variantes y probar rutas y persistencia.</td>
-          </tr>
-          <tr>
-            <td>
-              <label><input type="checkbox" data-study-id="PA-S005:success:03" /> L3 Operar</label>
-            </td>
-            <td>Reproducir fallo de catálogo y recuperación; registrar resultados.</td>
-          </tr>
-          <tr>
-            <td>
-              <label><input type="checkbox" data-study-id="PA-S005:success:04" /> L4 Decidir</label>
-            </td>
-            <td>ADR con alternativas, restricciones y consecuencias.</td>
-          </tr>
-          <tr>
-            <td>
-              <label><input type="checkbox" data-study-id="PA-S005:success:05" /> L5 Liderar</label>
-            </td>
-            <td>
-              Propuesta de adopción transversal revisada por consumidores y evidencia de
-              coordinación.
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+    <p class="sr-only">Criterios de éxito · Competencia · Evidencia esperada</p>
+    <ul class="success-study-list">
+      <li>
+        <label
+          ><input type="checkbox" data-study-id="PA-S005:success:01" /><span
+            ><strong>L1 Explicar</strong>: Distinguir locale, identidad y fallback con un caso
+            nuevo.</span
+          ></label
+        >
+      </li>
+      <li>
+        <label
+          ><input type="checkbox" data-study-id="PA-S005:success:02" /><span
+            ><strong>L2 Implementar</strong>: Resolver variantes y probar rutas y
+            persistencia.</span
+          ></label
+        >
+      </li>
+      <li>
+        <label
+          ><input type="checkbox" data-study-id="PA-S005:success:03" /><span
+            ><strong>L3 Operar</strong>: Reproducir fallo de catálogo y recuperación; registrar
+            resultados.</span
+          ></label
+        >
+      </li>
+      <li>
+        <label
+          ><input type="checkbox" data-study-id="PA-S005:success:04" /><span
+            ><strong>L4 Decidir</strong>: ADR con alternativas, restricciones y consecuencias.</span
+          ></label
+        >
+      </li>
+      <li>
+        <label
+          ><input type="checkbox" data-study-id="PA-S005:success:05" /><span
+            ><strong>L5 Liderar</strong>: Propuesta de adopción transversal revisada por
+            consumidores y evidencia de coordinación.</span
+          ></label
+        >
+      </li>
+    </ul>
     <p>Estos criterios son metas de evidencia, no una evaluación realizada.</p>
   </section>
   <section id="bridge" data-section="bridge" aria-labelledby="bridge-heading">

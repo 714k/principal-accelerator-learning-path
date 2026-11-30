@@ -25,12 +25,16 @@ test('session routes load shared UI assets and PA-S001 uses the supplied landmar
     );
   }
   for (const lang of ['es', 'en']) {
-    for (const session of ['PA-S001', 'PA-S002', 'PA-S005']) {
+    for (const session of ['PA-S001', 'PA-S002', 'PA-S003', 'PA-S004', 'PA-S005']) {
       const html = readFileSync(`dist/${lang}/sessions/${session}/index.html`, 'utf8');
       assert.ok(html.includes(`<link rel="stylesheet" href="${base}assets/session-ui.css">`));
       assert.ok(html.includes(`<script defer src="${base}assets/session-ui.js"></script>`));
       assert.match(html, /<a class="skip" href="#main-content">/);
       assert.match(html, /<main id="main-content">/);
+      assert.ok(
+        html.includes(`<a href="${base}${lang}/sessions/PA-S001/"`),
+        `${lang}/${session}: PA-S001 navigation points to another session`,
+      );
     }
     const html = readFileSync(`dist/${lang}/sessions/PA-S001/index.html`, 'utf8');
     assert.match(html, /<nav aria-labelledby="toc-heading">/);
@@ -40,6 +44,26 @@ test('session routes load shared UI assets and PA-S001 uses the supplied landmar
     assert.equal((html.match(/<svg\b/g) ?? []).length >= 10, true);
     assert.match(html, new RegExp(`${base}${lang}/sessions/PA-S001/#global-studio`));
     assert.match(html, new RegExp(`${base}${lang}/sessions/PA-S001/#work-resources`));
+  }
+});
+
+test('success criteria render as five independent study cards in both locales', () => {
+  for (const lang of ['es', 'en']) {
+    for (const session of ['PA-S001', 'PA-S002', 'PA-S004', 'PA-S005']) {
+      const html = readFileSync(`dist/${lang}/sessions/${session}/index.html`, 'utf8');
+      const start = html.indexOf('id="success-criteria"');
+      assert.ok(start >= 0, `${lang}/${session}: missing success criteria`);
+      const section = html.slice(start, html.indexOf('</section>', start));
+      assert.match(section, /<ul class="success-study-list">/);
+      const cards = [
+        ...section.matchAll(/<li>\s*<label\b[^>]*>\s*<input\b[^>]*data-study-id="([^"]+)"/g),
+      ];
+      assert.equal(cards.length, 5, `${lang}/${session}: expected five criterion cards`);
+      assert.equal(new Set(cards.map((card) => card[1])).size, 5);
+    }
+    const s002 = readFileSync(`dist/${lang}/sessions/PA-S002/index.html`, 'utf8');
+    for (let level = 1; level <= 5; level++)
+      assert.match(s002, new RegExp(`data-study-id="PA-S002:success-level:0${level}"`));
   }
 });
 

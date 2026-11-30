@@ -220,7 +220,7 @@ test('PA-S002 is linked in bilingual navigation and renders complete Spanish con
   assert.doesNotMatch(spanish, /<span class="section-title">Recuperación<\/span>/);
   assert.match(
     spanish,
-    /<h2 id="main-topic" class="section-heading"><span class="section-number" aria-hidden="true">Sección 2<\/span><span class="section-title">Tema principal — Del repositorio compartido a los límites comprobables<\/span><\/h2>/,
+    /<h2 id="main-topic" class="section-heading"><span class="section-number" aria-hidden="true">Sección 2<\/span><span class="section-title"><span class="heading-kicker">Tema principal<\/span><span class="heading-title">Del repositorio compartido a los límites comprobables<\/span><\/span><\/h2>/,
   );
   assert.match(spanish, /flow-card-code/);
   assert.match(spanish, /web → ui → tokens/);

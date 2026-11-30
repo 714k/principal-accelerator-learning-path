@@ -271,6 +271,35 @@
   color: var(--accent);
   font-weight: 750;
 }
+.session-page .canonical-theory :is(h2, h3) .heading-kicker {
+  display: block;
+  margin-block-end: 0.15rem;
+  color: var(--accent);
+  font-size: clamp(0.9rem, 2.4vw, 1.1rem);
+  font-weight: 750;
+  letter-spacing: 0.01em;
+  line-height: 1.35;
+}
+.session-page .canonical-theory :is(h2, h3) .heading-title {
+  display: block;
+  color: var(--ink);
+  font-size: inherit;
+  line-height: inherit;
+}
+.session-source > .session-intro-component#objective > h2,
+.session-source .session-objective-card > :is(h2, h3, h4) {
+  font-size: clamp(1.7rem, 4.5vw, 2.25rem);
+  line-height: 1.18;
+}
+.session-source .session-objective-card > h2::after {
+  display: block;
+  width: 2.75rem;
+  height: 3px;
+  margin-top: 0.65rem;
+  border-radius: 999px;
+  background: var(--accent);
+  content: '';
+}
 .session-source section:not(.widget) {
   padding: 0;
   border: 0;
@@ -3541,13 +3570,222 @@
     max-width: none;
   }
 }
-@media (max-width: 23rem) {
+@media (max-width: 32rem) {
   .session-source .widget.session-decision-matrix .decision-matrix-controls {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 .session-source [data-items-widget] .session-map-visual {
   margin-block: 0.8rem;
+}
+.session-source [data-array-widget] .session-array-graph {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  min-width: 0;
+  margin-block: 0.8rem;
+}
+.session-source [data-array-widget] .session-array-graph > label {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+}
+.session-source [data-array-widget] .session-array-graph select {
+  width: 100%;
+  min-width: 0;
+}
+.session-source [data-array-widget] .session-array-graph .session-map-graph {
+  width: 100%;
+  max-height: min(55vh, 30rem);
+  border-radius: 0.75rem;
+  background: var(--surface);
+}
+.session-source [data-array-widget] .session-flashcard-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-block: 0.75rem;
+}
+.session-source [data-array-widget] .session-flashcard-controls .counter {
+  margin: 0;
+}
+.session-source [data-array-widget] .session-flashcard-face {
+  width: 100%;
+  min-height: 0;
+  font-weight: 400;
+}
+.session-source [data-array-widget] .session-flashcard-face > p {
+  margin: 0;
+  font-weight: 400;
+  text-align: center;
+}
+.session-source [data-array-widget] .session-flashcard-face > .panel {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+}
+.session-source [data-array-widget][data-widget='decision-matrix'] progress {
+  display: block;
+  width: 100%;
+}
+.session-source figure[data-diagram] > svg.pa-s004-inline-diagram {
+  display: block;
+  width: min(100%, 28rem);
+  max-width: 100%;
+  height: auto;
+  min-width: 0;
+  margin-inline: auto;
+}
+.session-page .canonical-theory .check:has(input[data-study-id]) {
+  display: grid;
+  gap: 1.1rem;
+  min-width: 0;
+}
+.session-page .canonical-theory .check:has(input[data-study-id]) > br {
+  display: none;
+}
+.session-page .canonical-theory label:has(> input[type='checkbox'][data-study-id]) {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  width: 100%;
+  min-width: 0;
+  margin-block: 0.55rem;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid var(--line);
+  border-radius: 1.1rem;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 1.1rem;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+  cursor: pointer;
+}
+.session-page .canonical-theory label:has(> input[type='checkbox'][data-study-id]) > input {
+  flex: 0 0 1.5rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0.18rem 0 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.session-page .canonical-theory label:has(> input[type='checkbox'][data-study-id]):focus-within {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+@media (max-width: 42rem) {
+  .session-source .widget.session-decision-matrix .decision-matrix-controls,
+  .session-source .widget.session-decision-matrix > fieldset.decision-matrix-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.35rem;
+    margin-block: 0.8rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+  .session-source .widget.session-decision-matrix fieldset > legend {
+    margin-block-end: 0.2rem;
+    padding: 0;
+  }
+  .session-source .widget.session-decision-matrix .decision-matrix-controls > .range-control,
+  .session-source .widget.session-decision-matrix .decision-matrix-controls > label {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(4.5rem, 1fr) 2.75rem;
+    align-items: center;
+    column-gap: 0.45rem;
+    min-height: 2.75rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--ink);
+  }
+  .session-source
+    .widget.session-decision-matrix
+    .decision-matrix-controls
+    > .range-control
+    > label {
+    grid-row: 1;
+    grid-column: 1;
+    min-width: 0;
+    font-size: 0.82rem;
+    line-height: 1.25;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+  .session-source .widget.session-decision-matrix .decision-matrix-controls > label {
+    font-size: 0.82rem;
+    line-height: 1.25;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+  .session-source .widget.session-decision-matrix .decision-matrix-range-pair {
+    display: contents;
+  }
+  .session-source
+    .widget.session-decision-matrix
+    .decision-matrix-range-pair
+    > input[type='range'] {
+    grid-row: 1;
+    grid-column: 2;
+    width: 100%;
+    min-width: 0;
+    min-height: 2.75rem;
+    margin: 0;
+    padding: 0;
+  }
+  .session-source
+    .widget.session-decision-matrix
+    .decision-matrix-range-pair
+    > input[type='number'].decision-matrix-number-input {
+    grid-row: 1;
+    grid-column: 3;
+    width: 2.75rem;
+    min-width: 0;
+    min-height: 2.75rem;
+    justify-self: end;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--ink);
+    font-size: 1rem;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    appearance: textfield;
+  }
+  .session-source
+    .widget.session-decision-matrix
+    .decision-matrix-range-pair
+    > input[type='number']::-webkit-inner-spin-button,
+  .session-source
+    .widget.session-decision-matrix
+    .decision-matrix-range-pair
+    > input[type='number']::-webkit-outer-spin-button {
+    margin: 0;
+    appearance: none;
+  }
+  .session-source .widget.session-decision-matrix .decision-matrix-controls > output,
+  .session-source .widget.session-decision-matrix .decision-matrix-controls > label > output,
+  .session-source
+    .widget.session-decision-matrix
+    .decision-matrix-controls
+    > .range-control
+    > output {
+    display: none;
+  }
+  .session-source .widget.session-decision-matrix .decision-matrix-summary-score {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
 }
 .session-source [data-items-widget] .mind-map-controls {
   margin-block: 0.75rem;
@@ -4065,4 +4303,67 @@
   margin: 0;
   padding: 0;
   border: 0;
+}
+
+.session-source
+  .widget[data-widget='architecture-explorer']
+  :is(.session-map-visual, .focused-graph),
+.session-source .widget[data-widget='architecture-explorer'] .session-array-graph {
+  width: 100%;
+  min-width: 0;
+  margin-inline: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow-x: visible;
+}
+.session-source
+  .widget[data-widget='architecture-explorer']
+  :is(svg.session-map-graph, svg.architecture-explorer-graph),
+.session-source .widget[data-widget='mind-map'] svg.session-map-generated-graph,
+.session-source [data-array-widget] svg.session-map-graph {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+  margin-inline: 0;
+}
+.session-source .widget[data-widget='architecture-explorer'] svg.session-map-graph {
+  background: transparent;
+}
+.session-page .canonical-theory :is(.session-flashcards, .flashcard-deck) {
+  margin-block-start: 1.25rem;
+}
+.session-page .canonical-theory:not(.session-source) .session-objective-card {
+  margin-block: 1.25rem;
+  padding: clamp(1.1rem, 3.2vw, 2rem);
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid var(--accent);
+  border-radius: 1rem;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--surface) 92%, var(--accent)),
+    var(--surface) 68%
+  );
+  box-shadow: var(--shadow);
+}
+.session-page .canonical-theory:not(.session-source) .session-objective-card > h2 {
+  margin: 0 0 1rem;
+  font-size: clamp(1.7rem, 4.5vw, 2.25rem);
+  line-height: 1.18;
+}
+.session-page .canonical-theory:not(.session-source) .session-objective-card > h2::after {
+  display: block;
+  width: 2.75rem;
+  height: 3px;
+  margin-top: 0.65rem;
+  border-radius: 999px;
+  background: var(--accent);
+  content: '';
+}
+.session-page .canonical-theory [data-widget='flashcards'] .session-flashcard-face {
+  margin-block-start: 1rem;
 }
