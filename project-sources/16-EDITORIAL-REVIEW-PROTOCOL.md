@@ -28,6 +28,9 @@ Cada capítulo se desarrolla como unidad profunda según Source 22. En modo inte
 - No abstracto: indicar quién produce qué solicitud, el contrato preciso, dato/estado, dependencia, transformación, respuesta, fallo y una prueba observable. Un «mecanismo» que solo repite el objetivo es incompleto.
 - Fuente autoritativa cerca de afirmación; casos de empresa real solo hechos acreditados. Diagramas locales junto a prosa y explicados. No inventar métricas, arquitectura propietaria ni resultados de pruebas.
 - Nunca marcadores como `Contenido pendiente`, `[...conceptos no incluidos...]`, preguntas sin respuestas o tarjetas con reversos que tratan otro concepto.
+- No insertar en la lectura académica avisos administrativos como «Borrador de revisión: contenido académico preparado para evaluación; no constituye aprobación, publicación ni implementación del monorepo» ni variantes equivalentes. Conservar revisión, aprobación y límites de implementación en metadatos no visibles, auditoría y mensaje de entrega; una aclaración necesaria sobre un ejemplo hipotético sí se coloca junto a ese ejemplo.
+- Antes de explicar un mecanismo, definir en el propio capítulo los términos que aparecen en su título o primeros pasos, en el sentido exacto en que se usan. Cada entrada visible comienza `Término: Es un/una...` según corresponda y tiene `Ejemplo:` propio, concreto y explicado. Evitar trasladar definiciones de otro campo por similitud de nombres; «frontera arquitectónica» en un capítulo de software se refiere a límites y contratos de software.
+- Escribir para quien descubre el tema: problema sencillo, términos definidos, actores y datos identificados, pasos observables, resultado y comprobación. Una lista de sustantivos o un párrafo abstracto no enseña el mecanismo. Mostrar la primera ejecución antes de profundizar en alternativas.
 
 ## Estados de aceptación y conservación
 
@@ -41,14 +44,14 @@ Ejemplo externo: documentación de ingeniería real (Google, Netflix, Cloudflare
 
 1. ¿Solo se entrega el bloque solicitado o se trata de un borrador integral expresamente pedido?
 2. ¿Hay H1 único, encabezados naturales y ninguna cadena de ID de máquina visible?
-3. ¿El listado de conceptos contiene inmediatamente definiciones, y su desarrollo local es real, no un glosario?
+3. ¿El Tema principal y cada Subtema definen al principio los términos que usan, con `Es un/una...` contextual, ejemplo propio y explicación que los conecta, sin sustituirlos por el glosario global?
 4. ¿Cada mecanismo identifica entradas, componentes, secuencia, efectos, fallos y verificación cuando corresponden?
 5. ¿Hay contrastes, límites, producción, respuesta de recuperación y fuentes junto a afirmaciones?
 6. ¿Los casos reales están documentalmente sustentados y distinguen inferencia de hecho?
 7. ¿Se conserva todo texto aprobado y la nueva corrección, sin nuevas regresiones?
 8. ¿Se evita usar nuestro proyecto como ejemplo de teoría?
 9. ¿El destino de app y la publicación se mantienen separados?
-10. ¿Está claro qué está propuesto, qué se aprobó y qué se comprobó?
+10. ¿Está claro qué está propuesto, qué se aprobó y qué se comprobó, sin imprimir un aviso editorial intrusivo en la lección?
 
 Sin superar esta preflight, no presentar el bloque como completo.
 
@@ -64,8 +67,8 @@ Esta sección incorpora el feedback de 14 de noviembre de 2026 sobre la **única
 ### Conceptos y vista previa
 
 - Vista previa **vertical**: grupos separados, cada uno con encabezado para `Staff → Principal`, `Arquitectura de Plataforma Frontend` y `Ingeniería de Producto con IA` si es aplicable. Sin grid de tres columnas ni carrusel para el recorrido.
-- **Todos** los conceptos aparecen `Término: definición clara` y un ejemplo directamente asociado en su misma entrada o inmediatamente después. No utilizar `«Monorepo: ...»`, `«Polyrepo: ...»` ni otros envoltorios angulares. Los conceptos no tienen IDs técnicos visibles.
-- Cada Tema principal incluye encabezado `Conceptos del tema principal`. Cada Subtema N incluye `Conceptos del subtema N`, en ES; títulos equivalentes en EN. No ocultar definiciones únicamente en la sección de conceptos general.
+- **Todos** los conceptos aparecen `Término: Es un/una...` con definición clara y contextualizada, y un ejemplo directamente asociado en su misma entrada o inmediatamente después. No utilizar `«Monorepo: ...»`, `«Polyrepo: ...»` ni otros envoltorios angulares. Los conceptos no tienen IDs técnicos visibles. La definición debe describir el concepto enseñado, no un beneficio ni otro significado de la misma palabra.
+- Cada Tema principal incluye encabezado `Conceptos del tema principal`. Cada Subtema N incluye `Conceptos del subtema N`, en ES; títulos equivalentes en EN, antes del mecanismo que usa esos términos. No ocultar definiciones únicamente en la sección de conceptos general. Definir allí también los términos que forman el título del capítulo cuando sean parte del aprendizaje.
 
 ### Cobertura obligatoria por capítulo (Tema principal y CADA Subtema)
 

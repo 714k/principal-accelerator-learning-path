@@ -15,6 +15,10 @@ La pedagogía puede organizarse internamente como explicación accesible, mecani
 
 Una idea dominante por párrafo, primeras palabras útiles en negritas solo cuando aporten orientación, términos definidos antes de uso. Evitar repetir el objetivo («Comprender cómo…») como si fuera un mecanismo. Las entradas y salidas de una secuencia deben tener ejemplos reales de contratos/estado, no solo flechas sin comportamiento. La notación causa→proceso→efecto solo para relaciones realmente causales; diagramas de estructura no requieren flechas causales artificiales.
 
+**Lectura acompañada para principiantes:** abrir cada capítulo con un problema pequeño que la persona pueda reconocer; explicar allí los conceptos de ese capítulo como `Término: Es un/una...` en su contexto de software y un `Ejemplo:` distinto; recorrer luego una petición, un dato o una decisión paso a paso. Nombrar el estado antes y después, quién actúa y qué se puede observar. Una vez comprendido el primer recorrido, añadir excepciones, comparación de diseños y alcance Staff/Principal. El inventario global orienta, pero no sustituye las definiciones en Tema principal y Subtemas. Evitar frases que dependan de jerga que aún no se ha explicado, títulos abstractos y ejemplos cuyo vínculo con el término deba adivinarse.
+
+**Ejemplo editorial:** en «Límites y recuperación», introducir primero «Límite: Es una regla que determina qué operaciones o dependencias pueden cruzar entre partes del sistema» y «Recuperación: Es una secuencia prevista para volver a un estado válido tras un fallo». Explicar qué partes, qué fallo y qué estado se consideran en ese capítulo antes de comparar alternativas. Ajustar estas definiciones al mecanismo real de la sesión, no reutilizarlas automáticamente.
+
 Glosas de contexto con máximo **10 palabras**, dentro del texto y accesibles al teclado/touch; sin parsear bloques de código ni URL. Si no se justifica la anotación, definir el término en prosa normal. Los IDs de metadata son invisibles para lector y no forman parte del título.
 
 ## Formatos aptos para cada objetivo
