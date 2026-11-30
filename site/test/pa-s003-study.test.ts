@@ -22,3 +22,16 @@ test('PA-S003 exercises render as bilingual, reversible study checkboxes', () =>
   const study = readFileSync(resolve(root, 'site/shared/assets/study.js'), 'utf8');
   assert.match(study, /firstId\?\.startsWith\('PA-S003:'\)\s*\?\s*'PA-S003'/);
 });
+
+test('PA-S003 keeps a populated bilingual table of contents and objective-first reading order', () => {
+  for (const lang of ['es', 'en'] as const) {
+    const html = renderS003(source(lang), lang, '/');
+    const toc =
+      html.match(/<details class="toc" id="table-of-contents">[\s\S]*?<\/details>/)?.[0] ?? '';
+    assert.equal((toc.match(/<li><a href="#s003-/g) ?? []).length, 5);
+    for (const fragment of ['s003-2', 's003-9', 's003-10', 's003-15', 's003-16'])
+      assert.match(html, new RegExp(`id="${fragment}"`));
+    assert.ok(html.indexOf('class="session-objective-card"') < html.indexOf('class="synthesis"'));
+    assert.match(html, lang === 'es' ? /Tema principal: Arquitectura P0/ : /Main topic — P0/);
+  }
+});

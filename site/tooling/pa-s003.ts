@@ -1,4 +1,4 @@
-import { escapeHtml, placeTocFabsAtSectionEnds, sectionHeading, shell, tocFab } from './render.ts';
+import { escapeHtml, placeTocFabsAtSectionEnds, sectionHeading, shell } from './render.ts';
 function inline(value: string): string {
   return escapeHtml(value)
     .replace(/`([^`]+)`/g, '<code>$1</code>')
@@ -15,15 +15,68 @@ function paragraph(value: string): string {
 function synthesis(title: string, items: string[]): string {
   return `<aside class="synthesis"><h2>${inline(title)}</h2><ol>${items.map((item) => `<li>${inline(item.replace(/^\d+\.\s*/, ''))}</li>`).join('')}</ol></aside>`;
 }
+// The Spanish handoff is plain paragraphs. These headings mirror the authored
+// English chapter's structure without changing or omitting any Spanish prose.
+const spanishHeadings: Record<number, { id: string; level: 2 | 3; title: string }> = {
+  8: { id: 's003-2', level: 2, title: 'Conceptos' },
+  12: { id: 's003-4', level: 3, title: 'Stakeholders y vistas arquitectónicas' },
+  16: { id: 's003-5', level: 3, title: 'Límites de producto y propiedad' },
+  20: { id: 's003-6', level: 3, title: 'Atributos de calidad, restricciones y ADR' },
+  28: { id: 's003-7', level: 3, title: 'Arquitectura de información y modelo de contenido' },
+  36: { id: 's003-8', level: 3, title: 'Rutas, módulos y estructura semántica' },
+  48: { id: 's003-9', level: 2, title: 'Tema principal: Arquitectura P0 como contrato editorial' },
+  56: { id: 's003-10', level: 2, title: 'Subtemas' },
+  60: {
+    id: 's003-12',
+    level: 3,
+    title: 'Subtema 2: Arquitectura del Learning Site y relaciones bilingües',
+  },
+  64: {
+    id: 's003-13',
+    level: 3,
+    title: 'Subtema 3: Encontrabilidad y verificación de publicación',
+  },
+  67: {
+    id: 's003-14',
+    level: 3,
+    title: 'Subtema 4: Vistas arquitectónicas y revisión de decisiones',
+  },
+  76: { id: 's003-15', level: 2, title: 'Ejercicios' },
+  81: { id: 's003-16', level: 2, title: 'Fuentes y referencias curadas' },
+};
 export function renderS003(source: string, lang: 'es' | 'en', base: string): string {
   const lines = source.split('\n'),
     output: string[] = [],
     toc: string[] = [];
   let n = 0,
     chapterTitleSeen = false,
-    sectionNumber = 0;
+    sectionNumber = 0,
+    subtopicNumber = 0;
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i]!;
+    const spanishHeading = lang === 'es' ? spanishHeadings[i + 1] : undefined;
+    if (spanishHeading) {
+      const headings = [spanishHeading];
+      if (i + 1 === 8)
+        headings.push({
+          id: 's003-3',
+          level: 3,
+          title: 'Arquitectura de software: estructuras y decisiones',
+        });
+      if (i + 1 === 56)
+        headings.push({
+          id: 's003-11',
+          level: 3,
+          title: 'Subtema 1: Arquitectura del portafolio y evidencia pública segura',
+        });
+      for (const heading of headings) {
+        if (heading.level === 2) {
+          sectionNumber++;
+          toc.push(`<li><a href="#${heading.id}">${inline(heading.title)}</a></li>`);
+          output.push(sectionHeading(2, heading.id, inline(heading.title), lang, sectionNumber));
+        } else output.push(`<h3 id="${heading.id}">${inline(heading.title)}</h3>`);
+      }
+    }
     if (
       !line.trim() ||
       line === '---' ||
@@ -50,12 +103,19 @@ export function renderS003(source: string, lang: 'es' | 'en', base: string): str
         chapterTitleSeen = true;
         continue;
       }
-      if (level === 2) toc.push(`<li><a href="#${id}">${inline(title)}</a></li>`);
-      if (level === 1) sectionNumber++;
+      if (level === 2) {
+        sectionNumber++;
+        toc.push(`<li><a href="#${id}">${inline(title)}</a></li>`);
+      }
+      if (level === 2 && /^Subtopics$/i.test(title)) subtopicNumber = 0;
+      const displayTitle =
+        level === 3 && subtopicNumber >= 0 && n >= 10 && n <= 14
+          ? `Subtopic ${++subtopicNumber}: ${title}`
+          : title;
       output.push(
-        level === 1
-          ? `${sectionHeading(2, id, inline(title), lang, sectionNumber)}${tocFab(lang)}`
-          : `<h${level} id="${id}">${inline(title)}</h${level}>`,
+        level === 2
+          ? sectionHeading(2, id, inline(displayTitle), lang, sectionNumber)
+          : `<h${level} id="${id}">${inline(displayTitle)}</h${level}>`,
       );
       continue;
     }
@@ -103,8 +163,20 @@ export function renderS003(source: string, lang: 'es' | 'en', base: string): str
       output.push(`<p class="s003-reference">${inline(bullet[1]!)}</p>`);
       continue;
     }
+    if (/^(?:Al terminar|By the end)\b/i.test(line)) {
+      output.push(
+        `<div class="session-objective-card"><h2>${lang === 'es' ? 'Objetivo' : 'Objective'}</h2>${paragraph(line)}</div>`,
+      );
+      continue;
+    }
     output.push(paragraph(line));
   }
+  const objectiveIndex = output.findIndex((item) =>
+    item.includes('class="session-objective-card"'),
+  );
+  const synthesisIndex = output.findIndex((item) => item.includes('class="synthesis"'));
+  if (objectiveIndex > synthesisIndex && synthesisIndex >= 0)
+    output.splice(synthesisIndex, 0, output.splice(objectiveIndex, 1)[0]!);
   const title =
     lang === 'es'
       ? 'Arquitectura del portafolio y Learning Site'

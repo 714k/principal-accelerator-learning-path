@@ -40,6 +40,9 @@ test('PA-S005 replaces the previous chapter with the complete bilingual HTML han
     assert.equal((html.match(/data-widget="/g) ?? []).length, 31);
     assert.equal((html.match(/data-concept(?:\s|=|>)/g) ?? []).length, 57);
     assert.equal((html.match(/data-study-id="/g) ?? []).length, 12);
+    const studyIds = [...html.matchAll(/data-study-id="([^"]+)"/g)].map((match) => match[1]);
+    assert.equal(new Set(studyIds).size, studyIds.length);
+    assert.match(html, /<ul class="success-study-list">/);
     assert.match(html, /data-widget="decision-matrix"/);
     assert.match(html, /class="decision-matrix-controls"/);
     assert.match(html, /class="session-table-scroll" tabindex="0"/);

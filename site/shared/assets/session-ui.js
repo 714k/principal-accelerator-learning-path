@@ -47,6 +47,29 @@
   const session = document.querySelector('.session-page');
   if (!session) return;
 
+  const installFlashcardFlip = (card, front, back) => {
+    const stage = document.createElement('div');
+    stage.className = 'session-flashcard-stage';
+    const inner = document.createElement('div');
+    inner.className = 'session-flashcard-inner';
+    const frontSide = document.createElement('div');
+    frontSide.className = 'session-flashcard-side session-flashcard-front';
+    const backSide = document.createElement('div');
+    backSide.className = 'session-flashcard-side session-flashcard-back';
+    front.hidden = false;
+    back.hidden = false;
+    frontSide.append(front);
+    backSide.append(back);
+    inner.append(frontSide, backSide);
+    stage.append(inner);
+    card.append(stage);
+    return (revealed) => {
+      card.classList.toggle('is-flipped', revealed);
+      frontSide.setAttribute('aria-hidden', String(revealed));
+      backSide.setAttribute('aria-hidden', String(!revealed));
+    };
+  };
+
   session.querySelectorAll('.copy-mermaid').forEach((copy) => {
     copy.addEventListener('click', async () => {
       const source = copy.closest('details')?.querySelector('code')?.textContent;
@@ -1332,7 +1355,7 @@
       next.dataset.direction = 'next';
       next.setAttribute('aria-label', english ? 'Next card' : 'Tarjeta siguiente');
       controls.append(previous, count, next);
-      card.append(front, back);
+      const syncFlip = installFlashcardFlip(card, front, back);
       deck.append(controls, card);
       root.replaceWith(deck);
       const render = () => {
@@ -1342,8 +1365,7 @@
           ? `What does ${item.term} mean, and how would you identify it in software?`
           : `¿Qué significa ${item.term} y cómo lo identificarías en software?`;
         back.textContent = `${item.def} ${english ? 'Example' : 'Ejemplo'}: ${item.example}`;
-        front.hidden = revealed;
-        back.hidden = !revealed;
+        syncFlip(revealed);
         card.setAttribute('aria-expanded', String(revealed));
         card.setAttribute(
           'aria-label',
@@ -1505,6 +1527,265 @@
         makeItemsFlashcards(widget, items, index + 1);
       else if (widget.dataset.widget === 'simulator') makeItemsSimulator(widget, index + 1);
       else if (widget.dataset.widget === 'decision-matrix') makeItemsMatrix(widget, index + 1);
+    });
+  }
+  // The supplied PA-S004 arrays and relationship IDs are inert source data.
+  // Reuse the shared widget UI while keeping authored concepts and links intact.
+  const arrayWidgets = [...session.querySelectorAll('[data-array-widget]')];
+  if (arrayWidgets.length) {
+    const english = document.documentElement.lang.startsWith('en');
+    let relations = {};
+    try {
+      relations = JSON.parse(session.querySelector('[data-relations]')?.dataset.relations || '{}');
+    } catch {
+      relations = {};
+    }
+    const svgElement = (tag, attributes = {}) => {
+      const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      Object.entries(attributes).forEach(([key, value]) => node.setAttribute(key, String(value)));
+      return node;
+    };
+    const mobileGraph = globalThis.matchMedia('(max-width: 42rem)');
+    arrayWidgets.forEach((widget, widgetIndex) => {
+      const kind = widget.dataset.widget;
+      const panel = widget.querySelector(':scope > .panel');
+      let items = [];
+      try {
+        items = JSON.parse(widget.dataset.items || '[]');
+      } catch {
+        items = [];
+      }
+      if ((kind === 'mind-map' || kind === 'architecture-explorer') && items.length && panel) {
+        const graph = widget.querySelector('.focused-graph');
+        const select = graph?.querySelector('select');
+        const svg = graph?.querySelector('svg');
+        if (!graph || !select || !svg) return;
+        graph.classList.add('session-array-graph');
+        svg.classList.add('session-map-graph');
+        svg.setAttribute('role', 'group');
+        if (!panel.id) panel.id = `array-map-${widgetIndex + 1}-detail`;
+        const render = () => {
+          const index = Number(select.value) || 0;
+          const selected = items[index];
+          if (!selected) return;
+          const related = (relations[selected[0]] || [])
+            .map((id) => items.findIndex((item) => item[0] === id))
+            .filter((relatedIndex) => relatedIndex >= 0 && relatedIndex !== index)
+            .slice(0, 2);
+          const narrow = mobileGraph.matches;
+          const width = narrow ? 320 : 720;
+          const height = narrow ? 126 + related.length * 112 : 265;
+          svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+          svg.setAttribute(
+            'aria-label',
+            `${selected[1]} · ${english ? 'documented relationships' : 'relaciones documentadas'}`,
+          );
+          const markerId = `array-map-arrow-${widgetIndex + 1}`;
+          const defs = svgElement('defs');
+          const marker = svgElement('marker', {
+            id: markerId,
+            viewBox: '0 0 10 10',
+            refX: 8,
+            refY: 5,
+            markerWidth: 7,
+            markerHeight: 7,
+            orient: 'auto-start-reverse',
+          });
+          marker.append(
+            svgElement('path', { d: 'M 0 0 L 10 5 L 0 10 z', class: 'session-map-arrow' }),
+          );
+          defs.append(marker);
+          const title = svgElement('title');
+          title.textContent = selected[1];
+          const description = svgElement('desc');
+          description.textContent = related.length
+            ? `${selected[1]} → ${related.map((relatedIndex) => items[relatedIndex][1]).join(', ')}`
+            : english
+              ? 'No authored relationship in this widget'
+              : 'No hay relación documentada en este widget';
+          svg.replaceChildren(title, description, defs);
+          const boxWidth = narrow ? 272 : 245;
+          const central = { x: (width - boxWidth) / 2, y: 8 };
+          const targets = related.map((_, position) =>
+            narrow
+              ? { x: central.x, y: 120 + position * 112 }
+              : { x: position === 0 ? 60 : 415, y: 169 },
+          );
+          related.forEach((relatedIndex, position) => {
+            const target = targets[position];
+            const edge = svgElement('path', {
+              d: narrow
+                ? `M ${width / 2} 82 V ${target.y - 8}`
+                : `M ${width / 2} 82 C ${width / 2} 126, ${target.x + boxWidth / 2} 124, ${target.x + boxWidth / 2} ${target.y - 8}`,
+              class: 'session-map-edge session-map-edge--directed is-active',
+              'marker-end': `url(#${markerId})`,
+            });
+            svg.append(edge);
+          });
+          [index, ...related].forEach((itemIndex, position) => {
+            const point = position === 0 ? central : targets[position - 1];
+            const object = svgElement('foreignObject', {
+              x: point.x,
+              y: point.y,
+              width: boxWidth,
+              height: 74,
+              class: 'session-map-node-object',
+            });
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'session-map-node-button';
+            button.dataset.tone = mapToneFor(items[itemIndex][1]);
+            button.textContent = items[itemIndex][1];
+            button.setAttribute('aria-pressed', String(itemIndex === index));
+            button.setAttribute('aria-controls', panel.id);
+            button.addEventListener('click', () => {
+              select.value = String(itemIndex);
+              render();
+            });
+            object.append(button);
+            svg.append(object);
+          });
+          panel.replaceChildren();
+          const definition = document.createElement('p');
+          definition.textContent = selected[2];
+          const example = document.createElement('p');
+          example.textContent = `${english ? 'Example' : 'Ejemplo'}: ${selected[3]}`;
+          panel.append(definition, example);
+          if (related.length) {
+            const relationship = document.createElement('p');
+            relationship.textContent = `${english ? 'Relationships' : 'Relaciones'}: ${selected[1]} → ${related.map((relatedIndex) => items[relatedIndex][1]).join(', ')}`;
+            panel.append(relationship);
+          }
+        };
+        select.addEventListener('change', render);
+        mobileGraph.addEventListener('change', render);
+        addMindMapLegend(
+          graph,
+          [...new Set(items.map((item) => mapToneFor(item[1])))],
+          english ? 'Dotted arrow: authored relationship' : 'Flecha punteada: relación documentada',
+        );
+        render();
+      } else if (kind === 'flashcards' && items.length && panel) {
+        const counter = widget.querySelector('.counter');
+        const question = widget.querySelector('.question');
+        const previous = widget.querySelector('[data-action="prev"]');
+        const flip = widget.querySelector('[data-action="flip"]');
+        const next = widget.querySelector('[data-action="next"]');
+        if (!counter || !question || !previous || !flip || !next) return;
+        const controls = document.createElement('div');
+        controls.className = 'session-flashcard-controls';
+        previous.before(controls);
+        controls.append(previous, counter, flip, next);
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'session-flashcard-face';
+        controls.after(card);
+        const syncFlip = installFlashcardFlip(card, question, panel);
+        let index = 0;
+        let revealed = false;
+        const render = () => {
+          const item = items[index];
+          counter.textContent = `${index + 1} / ${items.length}`;
+          question.textContent = `${english ? 'What is' : '¿Qué es'} ${item[1]}?`;
+          panel.textContent = `${item[2]} ${english ? 'Example' : 'Ejemplo'}: ${item[3]}`;
+          syncFlip(revealed);
+          previous.disabled = index === 0;
+          next.disabled = index === items.length - 1;
+          flip.textContent = revealed
+            ? english
+              ? 'Hide answer'
+              : 'Ocultar respuesta'
+            : english
+              ? 'Show answer'
+              : 'Mostrar respuesta';
+          flip.setAttribute('aria-expanded', String(revealed));
+          card.setAttribute('aria-pressed', String(revealed));
+          card.setAttribute(
+            'aria-label',
+            revealed
+              ? english
+                ? 'Show question'
+                : 'Mostrar pregunta'
+              : english
+                ? 'Show answer'
+                : 'Mostrar respuesta',
+          );
+        };
+        previous.addEventListener('click', () => {
+          index -= 1;
+          revealed = false;
+          render();
+        });
+        next.addEventListener('click', () => {
+          index += 1;
+          revealed = false;
+          render();
+        });
+        const toggle = () => {
+          revealed = !revealed;
+          render();
+        };
+        flip.addEventListener('click', toggle);
+        card.addEventListener('click', toggle);
+        render();
+      } else if (kind === 'simulator' && panel) {
+        const select = widget.querySelector('select');
+        if (!select) return;
+        const render = () => {
+          const value = select.value;
+          panel.textContent =
+            value === '0'
+              ? english
+                ? 'Without evidence, promotion is not authorized.'
+                : 'Sin evidencia: no se autoriza la promoción.'
+              : value === '1'
+                ? `${english ? 'Expected result if verified' : 'Resultado esperado si se verificó'}: ${widget.dataset.answer}`
+                : `${english ? 'Noncompliance: correct the contract and repeat the test' : 'Incumplimiento: corregir el contrato y repetir la prueba'}. ${widget.dataset.answer}`;
+        };
+        select.addEventListener('change', render);
+        render();
+      } else if (kind === 'decision-matrix' && panel) {
+        const rangeA = widget.querySelector('[data-weight="a"]');
+        const rangeB = widget.querySelector('[data-weight="b"]');
+        const barA = widget.querySelector('[data-bar="a"]');
+        const barB = widget.querySelector('[data-bar="b"]');
+        if (!rangeA || !rangeB || !barA || !barB) return;
+        const outcome = document.createElement('span');
+        outcome.className = 'decision-matrix-outcome';
+        panel.prepend(outcome);
+        [...panel.childNodes]
+          .filter((node) => node.nodeType === 3)
+          .forEach((node) => node.remove());
+        const render = () => {
+          const a = Number(rangeA.value),
+            b = Number(rangeB.value),
+            total = a + b;
+          const x = total ? (5 * a + 2 * b) / total : 0;
+          const y = total ? (2 * a + 5 * b) / total : 0;
+          const winner =
+            x === y
+              ? english
+                ? 'Tie'
+                : 'Empate'
+              : x > y
+                ? english
+                  ? 'A prioritizes reuse'
+                  : 'A prioriza reutilización'
+                : english
+                  ? 'B prioritizes autonomy'
+                  : 'B prioriza autonomía';
+          outcome.textContent = total
+            ? `${winner} — ${Math.max(x, y).toFixed(2)} / 5 · A: ${x.toFixed(2)} / 5 · B: ${y.toFixed(2)} / 5`
+            : english
+              ? 'No weights: there is no ranking'
+              : 'Sin pesos: no hay ranking';
+          barA.value = x;
+          barB.value = y;
+        };
+        rangeA.addEventListener('input', render);
+        rangeB.addEventListener('input', render);
+        render();
+      }
     });
   }
   const mapDetailPanelFor = (widget) =>
@@ -1778,7 +2059,8 @@
     return { svg, tones: [...new Set(groups.map(([, group]) => group.tone))] };
   };
   session.querySelectorAll('[data-widget="mind-map"]').forEach((widget) => {
-    if (widget.hasAttribute('data-items-widget')) return;
+    if (widget.hasAttribute('data-items-widget') || widget.hasAttribute('data-array-widget'))
+      return;
     if (mindMapSvgFor(widget)) return;
     const buttons = mapButtonsFor(widget);
     if (!buttons.length) return;
@@ -2198,7 +2480,8 @@
     );
   };
   session.querySelectorAll('[data-widget="mind-map"]').forEach((widget) => {
-    if (widget.hasAttribute('data-items-widget')) return;
+    if (widget.hasAttribute('data-items-widget') || widget.hasAttribute('data-array-widget'))
+      return;
     if (widget.querySelector('#global-map-svg')) {
       enhanceGlobalMindMap(widget, localizedMindMap);
       return;
@@ -2271,7 +2554,7 @@
   // Reposition the existing SVG nodes and authored edges; keep their buttons and selection state.
   const mobileMapLayout = globalThis.matchMedia('(max-width: 42rem)');
   session.querySelectorAll('[data-widget="mind-map"] .session-map-graph').forEach((svg) => {
-    if (svg.closest('[data-items-widget]')) return;
+    if (svg.closest('[data-items-widget], [data-array-widget]')) return;
     const nodes = [...svg.querySelectorAll('.session-map-group-node, .session-map-node-object')];
     if (!nodes.length) return;
     const saved = new Map();
@@ -2771,13 +3054,13 @@
 
   session.querySelectorAll('[data-widget="flashcards"]').forEach((deck) => {
     const front = deck.querySelector(
-      '.flashcard-prompt, [id$="-card-front"], [id$="-card-question"]',
+      '.flashcard-prompt, [id$="-card-front"], [id$="-card-question"], [data-model-widget] > .question, .question',
     );
     const reveal = deck.querySelector(
-      '.flashcard-reveal, [id$="-card-flip"], [id$="-card-reveal"]',
+      '.flashcard-reveal, [id$="-card-flip"], [id$="-card-reveal"], [data-act="flip"]',
     );
     const answer = deck.querySelector(
-      '.flashcard-answer, [id$="-card-back"], [id$="-card-answer"]',
+      '.flashcard-answer, [id$="-card-back"], [id$="-card-answer"], .answer',
     );
     if (!front || !reveal || !answer) return;
 
@@ -2861,12 +3144,12 @@
       reveal.click();
     });
 
-    const previous = deck.querySelector('.flashcard-prev, [id$="-card-prev"]');
-    const next = deck.querySelector('.flashcard-next, [id$="-card-next"]');
+    const previous = deck.querySelector('.flashcard-prev, [id$="-card-prev"], [data-act="prev"]');
+    const next = deck.querySelector('.flashcard-next, [id$="-card-next"], [data-act="next"]');
     if (previous && next) {
       deck.classList.add('has-flashcard-navigation');
       const counter = deck.querySelector(
-        '.flashcard-count, [id$="-card-count"], [id$="-card-counter"]',
+        '.flashcard-count, [id$="-card-count"], [id$="-card-counter"], .counter',
       );
       counter?.classList.add('session-flashcard-count');
       const originalRow = previous.parentElement;
