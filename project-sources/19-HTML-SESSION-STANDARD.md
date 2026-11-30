@@ -51,3 +51,7 @@ El JSON separado es auxiliar de Git, no se necesita cargarlo en Sources. Usar el
   "notes": "Descriptive DOM contract. Minimum 10+3*N scoped resources. Structure is not evidence of academic depth or behavior."
 }
 ```
+
+## Refinamiento aprobado: PA-S004 revisión 4 (2026-11-29)
+
+La revisión 4 de PA-S004 es referencia académica, visual y funcional aceptada por el estudiante, no una certificación de pruebas ni una autorización para publicar traducciones faltantes. Toda sesión nueva aplica los 19 apartados, profundidad 22 y Studio 5/3/5. Ejemplos explican por qué representan el concepto y trazan el mecanismo. Secciones 8–11 reciben desarrollo técnico sustantivo, no listas ni resúmenes. Los criterios de éxito son checkboxes reversibles con IDs estables compartidos ES/EN y persistencia de estudio separada de mastery. Cada diagrama técnico presenta SVG responsive y su código Mermaid completo copiable en disclosure. Los mapas mentales son grafos interactivos con selección, relaciones y explicación actualizadas; mostrar ramas acotadas para móvil y usar select nativo cuando un grupo tenga más de tres opciones. Preservar navegación, dashboard, tema, accesibilidad y funcionalidades previas. No reescribir teoría aprobada ni declarar integración completa sin pruebas sobre HTML real.
