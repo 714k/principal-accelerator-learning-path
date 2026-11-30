@@ -1,35 +1,48 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { renderS005 } from '../tooling/pa-s005.ts';
+import { assertS005HtmlPair, renderS005Html } from '../tooling/pa-s005-html.ts';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const source = (lang: 'es' | 'en') =>
-  readFileSync(resolve(root, `site/content/canonical/PA-S005-theory-${lang}.md`), 'utf8');
+  readFileSync(resolve(root, `site/content/canonical/PA-S005-session-${lang}.html`), 'utf8');
 
-test('PA-S005 keeps bilingual i18n identifiers, accessible diagrams, and study coverage', () => {
-  const ids = Array.from(
-    { length: 14 },
-    (_, index) => `S005-C${String(index + 1).padStart(2, '0')}`,
-  );
+test('PA-S005 replaces the previous chapter with the complete bilingual HTML handoff', () => {
+  const spanish = source('es');
+  const english = source('en');
+  assertS005HtmlPair(spanish, english);
+  const handoff = readFileSync(resolve(root, 'session-inputs/PA-S005-ES.html'), 'utf8');
+  const widgetModels = (html: string) =>
+    [...html.matchAll(/<script type="application\/json">([\s\S]*?)<\/script>/g)].map((match) =>
+      JSON.parse(match[1]!),
+    );
+  assert.deepEqual(widgetModels(spanish), widgetModels(handoff));
+  assert.equal(widgetModels(spanish).length, 29);
+  const externalLinks = (html: string) =>
+    [...html.matchAll(/<a\b[^>]*href="(https?:[^"]+)"/g)].map((match) => match[1]);
+  assert.deepEqual(externalLinks(spanish), externalLinks(handoff));
   for (const lang of ['es', 'en'] as const) {
-    const chapter = source(lang),
-      html = renderS005(chapter, lang, '/');
-    for (const id of ids) assert.ok(chapter.includes(id), `${lang}: ${id}`);
-    assert.ok(html.includes('data-learning-studio'));
-    assert.equal((html.match(/data-flash-id=/g) ?? []).length, 20);
-    assert.ok(html.includes('/shared/diagrams/PA-S005/mindmap.svg'));
-    for (let index = 1; index <= 3; index++)
-      assert.ok(html.includes(`theory-${lang}-${String(index).padStart(2, '0')}.svg`));
-    assert.ok(html.includes('mechanism-retrieval'));
-    const studyIds = [...html.matchAll(/data-study-id="([^"]+)"/g)].map((match) => match[1]);
-    assert.deepEqual(studyIds, [
-      ...['01', '02', '03', '04'].map((id) => `PA-S005:exercise:${id}`),
-      ...['01', '02', '03', '04', '05', '06', '07', '08', '09'].map((id) => `PA-S005:check:${id}`),
-    ]);
-    assert.equal((html.match(/<input type="checkbox"/g) ?? []).length, 13);
+    const chapter = source(lang);
+    const html = renderS005Html(chapter, lang, '/');
+    for (const [, id, heading] of chapter.matchAll(
+      /<section\b[^>]*id="([^"]+)"[^>]*aria-labelledby="([^"]+)"/g,
+    )) {
+      assert.ok(chapter.includes(`id="${heading}"`), `${lang}: ${id} is missing its heading`);
+    }
+    for (const [, id] of chapter.matchAll(/<a href="#([^"]+)"/g)) {
+      assert.ok(chapter.includes(`id="${id}"`), `${lang}: broken fragment ${id}`);
+    }
+    assert.match(html, /<main id="main-content">/);
+    assert.equal((html.match(/<h1\b/g) ?? []).length, 1);
+    assert.match(html, /<nav aria-labelledby="toc-heading">/);
+    assert.equal((html.match(/data-widget="/g) ?? []).length, 31);
+    assert.equal((html.match(/data-concept(?:\s|=|>)/g) ?? []).length, 57);
+    assert.equal((html.match(/data-study-id="/g) ?? []).length, 12);
+    assert.match(html, /data-widget="decision-matrix"/);
+    assert.match(html, /class="decision-matrix-controls"/);
+    assert.match(html, /class="session-table-scroll" tabindex="0"/);
+    assert.doesNotMatch(html, /PA-S005-theory/);
   }
-  assert.ok(existsSync(resolve(root, 'site/shared/diagrams/PA-S005/mindmap.mmd')));
 });

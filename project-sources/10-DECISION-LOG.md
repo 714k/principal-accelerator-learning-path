@@ -158,3 +158,12 @@ Fuentes actualizadas: 01, 04, 14, 16, 18, 19, 20, 22 y 23; ejemplos y comprobaci
 - HTML de aprendizaje autónomo incremental por sesión/idioma; contenido aprobado sin cambios fuera del alcance; Markdown ES/EN al handoff.
 - Studio 5/3/5, mínimo global cinco modos adicionales, HTML funcional como superficie principal; pruebas de comportamiento y declaración de pendientes.
 - Contratos 18–22, auditoría y referencia ejecutable; fuentes detalladas, Settings router, entregables Learner/Codex diferenciados. Las decisiones anteriores no incompatibles permanecen; no cambia roadmap ni progreso real.
+
+
+## UX-014 — Objetivo antes de la síntesis de 30 segundos
+
+**Aceptado por solicitud expresa del estudiante, 2026-11-29.** En todas las partes de la sesión, cada objetivo aparece antes de su síntesis o resumen de 30 segundos: introducción, tema principal, subtemas y demás bloques. Se conserva el contenido completo y las anclas; el orden se refleja en el HTML y en el índice, en ES/EN, escritorio, móvil y sin JavaScript. Sustituye únicamente el orden anterior de estos dos componentes. Se actualizan Sources 04, 18 y 19, el schema auxiliar y los contratos de presentación compartidos; no cambia el currículo ni el estado de aprendizaje.
+
+## UX-015 — Ajustes compartidos en todas las sesiones
+
+**Aceptado por solicitud expresa del estudiante, 2026-11-29.** Aplicar a PA-S001–PA-S005, ES/EN, escritorio y móvil: navegación principal que desplaza el contenido a la derecha; objetivos destacados y antes de la síntesis también en tema principal y subtemas; mapas visibles en móvil con layouts horizontales reorganizados verticalmente; flashcards con una sola superficie y sin espacio reservado por la cara oculta; eliminación de avisos editoriales de borrador en la UI. Las áreas Staff/FPA/AIPE se muestran completas en flujo vertical móvil, sin tabs, conservando tabs de escritorio y del Studio. Esta decisión sustituye las reglas previas de navegación modal y mapa oculto en móvil (incluida UX-013); no altera currículo, relaciones, estados internos ni evidencia. Los contratos y Source 17 recogen la presentación compartida.

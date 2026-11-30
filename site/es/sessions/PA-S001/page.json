@@ -3,7 +3,7 @@
   "lang": "es",
   "kind": "session",
   "title": "Fundamentos de ingeniería de software: arquitectura, plataforma y alcance Staff → Principal",
-  "description": "Podrás distinguir decisiones de ingeniería, diseño y arquitectura; justificar fronteras y contratos para plataformas frontend y productos con IA; y comprobar las consecuencias de tus alternativas mediante escenarios y evidencia.",
+  "description": "Analizar la estructura de sistemas de software, distinguir decisiones de diseño y arquitectura, definir contratos verificables entre componentes y evaluar sus implicaciones en plataformas frontend y productos con inteligencia artificial.",
   "status": "editorial-draft",
   "canonicalContent": "PA-S001-session-es.html",
   "sections": [],

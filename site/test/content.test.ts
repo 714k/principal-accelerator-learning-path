@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { resolve, dirname } from 'node:path';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { loadPage, assertPair, validatePage, assertSessionHtmlPair } from '../tooling/content.ts';
+import { loadPage, assertPair, validatePage } from '../tooling/content.ts';
 import {
   assertCanonicalPair,
   renderCanonical,
@@ -15,6 +15,7 @@ import {
   SUCCESS_IDS,
 } from '../tooling/canonical.ts';
 import { renderPage, home, sessionsIndex, projectsIndex } from '../tooling/render.ts';
+import { assertS001HtmlPair, renderS001Html } from '../tooling/pa-s001-html.ts';
 import { diagramMetadata } from '../tooling/diagrams.ts';
 import { searchIndex } from '../tooling/search.ts';
 
@@ -39,147 +40,41 @@ test('canonical files retain learner supplied bytes and hashes', () => {
   );
 });
 
-test('replacement PA-S001 HTML has bilingual structural parity and reversible success checks', () => {
-  assert.doesNotThrow(() => assertSessionHtmlPair(sourceHtml('es'), sourceHtml('en')));
+test('replacement PA-S001 preserves the supplied session and bilingual structure', () => {
+  assert.doesNotThrow(() => assertS001HtmlPair(sourceHtml('es'), sourceHtml('en')));
   for (const lang of ['es', 'en'] as const) {
     const html = sourceHtml(lang);
-    const rendered = renderPage(pages[lang], '/', 'sessions/PA-S001', undefined, html);
-    const toc = html.match(/<nav aria-labelledby="toc-heading">[\s\S]*?<\/nav>/)?.[0] ?? '';
-    const success =
-      html.match(/<section\b(?=[^>]*\bid="success-criteria")[^>]*>[\s\S]*?<\/section>/)?.[0] ?? '';
-    assert.equal((html.match(/<h1\b/g) ?? []).length, 1);
-    assert.match(
-      rendered,
-      /<dialog class="desktop-nav-dialog" id="desktop-navigation-dialog" aria-label="(?:Navegación del programa|Program navigation)" data-sidebar-dialog open><aside class="site-sidebar">[\s\S]*?id="desktop-curriculum"/,
-    );
-    assert.match(
-      rendered,
-      /<button class="desktop-nav-toggle" type="button" aria-controls="desktop-navigation-dialog" aria-expanded="false" aria-label="(?:Abrir navegación|Open navigation)"[\s\S]*?data-sidebar-toggle hidden>/,
-    );
-    assert.match(
-      rendered,
-      /data-sidebar-close aria-label="(?:Cerrar navegación|Close navigation)"/,
-    );
-    const mobileNavStart = rendered.indexOf('<details class="mobile-global">');
-    const mobileSummaryStart = rendered.indexOf('<summary', mobileNavStart);
-    const mobileSummaryEnd =
-      rendered.indexOf('</summary>', mobileSummaryStart) + '</summary>'.length;
-    const headerStart = rendered.indexOf('<header class="site-header">');
-    const brandStart = rendered.indexOf('<a class="brand"', headerStart);
-    assert.ok(headerStart >= 0 && headerStart < mobileNavStart && mobileNavStart < brandStart);
-    assert.match(
-      rendered.slice(mobileSummaryStart, mobileSummaryEnd),
-      /^<summary aria-label="(?:Navegación|Navigation)"><svg class="icon icon-menu"[\s\S]*<\/svg><\/summary>$/,
-    );
-    assert.equal((rendered.match(/class="toc-fab"/g) ?? []).length, 1);
+    const rendered = renderS001Html(html, lang, '/');
+    assert.equal((html.match(/<section\b/g) ?? []).length, 24);
+    assert.equal((html.match(/data-widget="/g) ?? []).length, 28);
+    assert.equal((html.match(/data-concept=""/g) ?? []).length, 53);
+    assert.equal((html.match(/<svg\b/g) ?? []).length, 10);
+    assert.equal((html.match(/<pre\b/g) ?? []).length, 11);
+    assert.equal((html.match(/class="qa-disclosure"/g) ?? []).length, 37);
+    assert.equal((html.match(/data-study-id="/g) ?? []).length, 12);
+    assert.equal((rendered.match(/<h1\b/g) ?? []).length, 1);
+    assert.match(rendered, /<a class="skip" href="#main-content">/);
+    assert.match(rendered, /<main id="main-content">/);
+    assert.match(rendered, /<nav aria-labelledby="toc-heading">/);
     assert.match(rendered, /class="toc-fab" href="#table-of-contents"/);
-    assert.match(
-      rendered,
-      new RegExp(
-        `aria-label="${lang === 'es' ? 'Volver a la tabla de contenido' : 'Back to the table of contents'}"`,
-      ),
-    );
-    assert.match(toc, /<h2 id="toc-heading">(?:Tabla de contenido|Table of contents)<\/h2>/);
-    assert.match(
-      rendered,
-      new RegExp(
-        `<h2 id="concepts-heading" class="section-heading"><span class="sr-only">1\\. <\\/span><span class="section-number" aria-hidden="true">${lang === 'es' ? 'Sección' : 'Section'} 1<\\/span>`,
-      ),
-    );
-    for (const id of ['concepts', 'main-topic', 'integration', 'theory-practice']) {
-      assert.match(rendered, new RegExp(`<a href="#${id}"\\s*>`));
+    assert.match(rendered, /assets\/session-ui\.css/);
+    assert.match(rendered, /assets\/session-ui\.js/);
+    assert.doesNotMatch(html, /<style\b|<script\b/);
+    for (let n = 1; n <= 6; n++) {
+      assert.match(html, new RegExp(`<a href="#subtopic-${n}">`));
+      assert.match(
+        html,
+        new RegExp(`id="subtopic-${n}"[\\s\\S]*?aria-labelledby="subtopic-${n}-heading"`),
+      );
     }
-    for (const [id, title] of [
-      ['estimated-time', /Tiempo estimado de aprendizaje|Estimated learning time/],
-      ['summary', /Síntesis en 30 segundos|Synthesis in 30 seconds/],
-      ['objective', /Objetivo|Objective/],
-      ['preview', /Vista previa del aprendizaje|Learning preview/],
-    ] as const) {
-      assert.match(html, new RegExp(`<div class="session-intro-component" id="${id}">`));
-      assert.doesNotMatch(html, new RegExp(`<section\\b[^>]*\\bid="${id}"`));
-      assert.match(toc, new RegExp(`<a href="#${id}">`));
-      assert.match(html, new RegExp(`<h2 id="${id}-heading">(?:${title.source})</h2>`));
-    }
-    const preview = html.match(
-      /<div class="session-intro-component" id="preview">([\s\S]*?)<section id="concepts"/,
-    )?.[1];
-    assert.ok(preview, `${lang} learning preview exists`);
-    assert.equal((preview.match(/class="preview-entry-card"/g) ?? []).length, 3);
-    assert.equal((preview.match(/<h3\b/g) ?? []).length, 3);
-    assert.equal((preview.match(/<p\b/g) ?? []).length, 3);
-    assert.doesNotMatch(html, /<section id="structure"/);
-    assert.doesNotMatch(
-      toc,
-      /<a href="#(?:estimated-time|summary|objective|preview|concepts|main-topic|integration|theory-practice|real-world|production-example|global-studio|exercises|sources|work-resources|deliverables|checklist|success-criteria|bridge)">\s*\d+\./,
-    );
-    assert.match(
-      toc,
-      /<a href="#subtopic-1"\s*>\s*(?:Ingeniería de software|Software engineering)/,
-    );
-    assert.doesNotMatch(toc, />\s*6\.\d (?:Subtema|Subtopic) \d:/);
-    assert.match(html, /<ol class="synthesis-plain">/);
-    assert.match(
-      html,
-      /<section id="concepts"[\s\S]*?<div\s+data-concept[\s\S]*?<dd>[\s\S]*?<strong>Ejemplo:|Example:/,
-    );
-    assert.match(
-      html,
-      /<ol class="mechanism-steps">[\s\S]*?<span class="ordered-list-content"\s*>/,
-    );
-    assert.equal(
-      (
-        html.match(/<section\b[^>]*\bid="subtopic-[1-7]"[^>]*\bdata-section="subtopic-[1-7]"/gs) ??
-        []
-      ).length,
-      7,
-    );
-    assert.equal(
-      (success.match(/<input[^>]*type="checkbox"[^>]*data-study-check="success-l[1-5]"/g) ?? [])
-        .length,
-      5,
-    );
-    assert.match(html, /<section\b(?=[^>]*\bid="sources")(?=[^>]*\bdata-section="sources")[^>]*>/);
+    assert.ok(html.indexOf('id="objective"') < html.indexOf('id="summary"'));
+    assert.ok(html.indexOf('id="subtopic-6"') < html.indexOf('id="integration"'));
   }
-  for (const lang of ['es', 'en'] as const) {
-    const introEntries = searchIndex(
-      lang,
-      '/',
-      [{ route: 'sessions/PA-S001', page: pages[lang] }],
-      sourceHtml(lang),
-    );
-    for (const id of ['estimated-time', 'summary', 'objective', 'preview'])
-      assert.ok(introEntries.some((entry) => entry.href === `/${lang}/sessions/PA-S001/#${id}`));
-  }
-  const rendered = renderPage(pages.en, '/', 'sessions/PA-S001', undefined, sourceHtml('en'));
-  assert.match(rendered, /<link rel="stylesheet" href="\/assets\/site\.css">/);
-  assert.match(rendered, /<link rel="stylesheet" href="\/assets\/session-ui\.css">/);
-  assert.match(rendered, /<script defer src="\/assets\/session-ui\.js"><\/script>/);
-  assert.match(rendered, /<a class="skip" href="#main-content">/);
-  assert.match(rendered, /<main id="main-content">/);
-  assert.match(rendered, /<body class="session-page pa-s001">/);
-  assert.match(
-    rendered,
-    /<nav aria-labelledby="toc-heading"><h2 class="sr-only" id="toc-heading">/,
-  );
-  assert.match(rendered, /Staff → Principal/);
-  assert.equal((rendered.match(/<h1\b/g) ?? []).length, 1);
-  assert.match(rendered, /<span class="external-link-icon" aria-hidden="true">↗<\/span>/);
-  assert.match(rendered, /<span class="sr-only">\(opens in a new tab\)<\/span>/);
-  assert.match(rendered, /target="_blank" rel="noopener noreferrer"/);
-  assert.ok(
-    rendered.indexOf('<div class="page-intro">') <
-      rendered.indexOf('<div class="layout"><details class="toc"'),
-  );
-  assert.ok(
-    rendered.indexOf('<details class="toc"') <
-      rendered.indexOf('<article class="canonical-theory session-source">'),
-  );
-  assert.doesNotMatch(rendered, /color-scheme: light dark; font-family: system-ui, sans-serif/);
 });
 
 test('PA-S001 concepts separate term and definition and collapse examples accessibly', () => {
   for (const lang of ['es', 'en'] as const) {
-    const rendered = renderPage(pages[lang], '/', 'sessions/PA-S001', undefined, sourceHtml(lang));
+    const rendered = renderS001Html(sourceHtml(lang), lang, '/');
     const concepts = [
       ...rendered.matchAll(/<div\b(?=[^<>]*\bdata-concept(?:\s|=|>))[^>]*>[\s\S]*?<\/div>/g),
     ].map(([concept]) => concept!);
@@ -190,7 +85,7 @@ test('PA-S001 concepts separate term and definition and collapse examples access
     for (const concept of concepts) {
       assert.match(
         concept,
-        /<dt[^>]*>\s*<strong[^>]*>[^<]+<\/strong>\s*<\/dt>\s*<dd[^>]*>\s*<p>[^<]+<\/p>\s*<details class="concept-example-disclosure">/,
+        /<dt[^>]*>\s*<strong[^>]*>[^<]+<\/strong>\s*<\/dt>\s*<dd[^>]*>\s*<p data-definition="">[\s\S]*?<\/p>\s*<details class="concept-example-disclosure">/,
       );
       assert.match(concept, /<summary>(?:Ejemplo|Example)<\/summary>/);
       assert.doesNotMatch(concept, /<strong>(?:Ejemplo|Example):<\/strong>/);
@@ -252,14 +147,17 @@ test('session UI assets are shared, theme-aware, and keyboard-accessible', () =>
   assert.match(sessionCss, /\.session-page \.session-source select,[\s\S]*appearance: none/);
   assert.match(sessionCss, /right 28px center,[\s\S]*right 20px center/);
   assert.match(sessionCss, /@media \(forced-colors: active\)/);
-  assert.match(sessionCss, /\.session-page \.desktop-nav-dialog\s*\{[^}]*position: fixed;/);
   assert.match(
     sessionCss,
-    /\.session-page \.desktop-nav-dialog::backdrop\s*\{[^}]*backdrop-filter: blur\(3px\);/,
+    /\.site-page\[data-navigation-enhanced\] \.site-navigation\s*\{[^}]*position: fixed;/,
   );
   assert.match(
     sessionCss,
-    /\.session-page \.desktop-nav-dialog \.curriculum\s*\{[^}]*overflow-y: auto;[^}]*scrollbar-width: thin;/,
+    /\.site-page\[data-navigation-open=\x27true\x27\] \.site-main-column\s*\{[^}]*margin-inline-start: var\(--navigation-width\);/,
+  );
+  assert.match(
+    sessionCss,
+    /\.site-page \.site-navigation \.curriculum\s*\{[^}]*overflow-y: auto;[^}]*scrollbar-width: thin;/,
   );
   assert.match(
     sessionCss,
@@ -330,7 +228,7 @@ test('session UI assets are shared, theme-aware, and keyboard-accessible', () =>
   );
   assert.match(
     sessionCss,
-    /@media\s*\(max-width:\s*42rem\)[\s\S]*?\.node-grid\.session-interactive-map\s*>\s*\.session-map-visual\s*>\s*\.session-map-graph\s*\{\s*display:\s*none;/,
+    /@media\s*\(max-width:\s*42rem\)[\s\S]*?\.node-grid\.session-interactive-map\s*>\s*\.session-map-visual\s*>\s*\.session-map-graph\s*\{\s*display:\s*block;\s*max-height:\s*none;/,
   );
   assert.match(
     sessionCss,
@@ -366,29 +264,13 @@ test('tables distinguish columns without taking the site link color', () => {
   );
 });
 
-test('resource descriptions omit their colon and all external link icons have 8px left padding', () => {
-  const sessionCss = readFileSync(resolve(root, 'site/shared/assets/session-ui.css'), 'utf8');
+test('external source links carry accessible new-tab cues', () => {
   for (const lang of ['es', 'en'] as const) {
-    const rendered = renderPage(pages[lang], '/', 'sessions/PA-S001', undefined, sourceHtml(lang));
-    const resourceLists = [
-      ...rendered.matchAll(
-        /<ul\b[^>]*class="[^"]*\bresource-link-list\b[^"]*"[^>]*>[\s\S]*?<\/ul>/g,
-      ),
-    ].map(([list]) => list!);
-    assert.ok(resourceLists.length > 0);
-    for (const list of resourceLists) {
-      assert.doesNotMatch(list, /<\/a\s*>\s*:/);
-      assert.doesNotMatch(list, /<\/a\s*>\s+[a-záéíóúñü]/);
-    }
+    const rendered = renderS001Html(sourceHtml(lang), lang, '/');
+    assert.match(rendered, /class="external-link-icon" aria-hidden="true"/);
+    assert.match(rendered, /target="_blank" rel="noopener noreferrer"/);
   }
-  assert.match(
-    sessionCss,
-    /\.session-page \.external-link-icon\s*\{[^}]*padding-inline-start: 8px;/,
-  );
-  assert.match(
-    readFileSync(resolve(root, 'site/tooling/site.css'), 'utf8'),
-    /main a\[href\^='http'\]::after\s*\{[^}]*padding-left: 8px;/,
-  );
+  assert.match(siteCss, /\.session-page \.external-link-icon\s*\{[^}]*padding-inline-start: 8px;/);
 });
 
 test('select labels in widgets keep their text full-width above the control', () => {
@@ -456,39 +338,18 @@ test('PA-S001 checklist criteria use reversible checkbox cards', () => {
   );
 });
 
-test('PA-S001 paragraph and list Q&A use native accessible disclosures', () => {
+test('PA-S001 inline questions use native accessible disclosures', () => {
   for (const lang of ['es', 'en'] as const) {
     const html = sourceHtml(lang);
-    const rendered = renderPage(pages[lang], '/', 'sessions/PA-S001', undefined, html);
-    assert.equal((html.match(/<details class="qa-disclosure">/g) ?? []).length, 44);
-    assert.ok((rendered.match(/<details\b[^>]*class="[^"]*\bqa-disclosure\b/g) ?? []).length > 44);
+    const rendered = renderS001Html(html, lang, '/');
+    assert.equal((html.match(/<details class="qa-disclosure">/g) ?? []).length, 37);
+    assert.equal((rendered.match(/<details class="qa-disclosure">/g) ?? []).length, 37);
     assert.match(html, /<summary>\s*<span class="sr-only">(?:Pregunta|Question):<\/span>/);
-    assert.match(html, /<p\b[^>]*>\s*<span class="sr-only">(?:Respuesta|Answer|Response):<\/span>/);
-    assert.match(html, /<li>\s*<details class="qa-disclosure">/);
-    assert.match(
-      rendered,
-      lang === 'es'
-        ? /<details class="qa-disclosure"><summary><span class="sr-only">Pregunta:<\/span>\s*Un equipo cambia internamente el adaptador de IA[\s\S]*?<\/summary><p><span class="sr-only">Respuesta razonada:<\/span>\s*no\./
-        : /<details class="qa-disclosure"><summary><span class="sr-only">Question:<\/span>\s*A team changes the AI[\s\S]*?adapter internally[\s\S]*?<\/summary><p><span class="sr-only">Reasoned response:<\/span>\s*no\./,
-    );
-    assert.match(
-      rendered,
-      lang === 'es'
-        ? /<li>\s*<details class="qa-disclosure"><summary><strong>Clasificación\.<\/strong>[\s\S]*?¿Arquitectura o diseño detallado\?<\/summary><p><span class="sr-only">Respuesta:<\/span>\s*normalmente diseño detallado/
-        : /<li>\s*<details class="qa-disclosure"><summary><strong>Classification\.<\/strong>[\s\S]*?Architecture or detailed design\?<\/summary><p><span class="sr-only">Answer:<\/span>\s*normally detailed design/,
-    );
+    assert.match(html, /<p>\s*<span class="sr-only">(?:Respuesta|Answer):<\/span>/);
   }
   assert.match(
     siteCss,
-    /details\.qa-disclosure[^{}]*\{[^}]*border-inline-start:\s*3px solid var\(--accent\);[^}]*background:\s*var\(--surface\);/,
-  );
-  assert.match(
-    siteCss,
-    /details:not\(\.nav-group\):not\(\.mobile-global\)\s*>\s*summary::after\s*\{[^}]*width:\s*1\.2rem;[^}]*height:\s*1\.2rem;[^}]*background-color:\s*var\(--accent\);/,
-  );
-  assert.match(
-    siteCss,
-    /details:not\(\.nav-group\):not\(\.mobile-global\)\[open\]\s*>\s*summary::after\s*\{[^}]*transform:\s*rotate\(180deg\);/,
+    /details\.qa-disclosure[^{}]*\{[^}]*border-inline-start:\s*3px solid var\(--accent\);/,
   );
 });
 
@@ -913,25 +774,13 @@ test('reference rules select the specified outcomes for every input combination'
   }
 });
 
-test('texts that begin with quotation marks render as blockquotes without changing their wording', () => {
+test('new session retains authored code and external source links', () => {
   for (const lang of ['es', 'en'] as const) {
     const html = sourceHtml(lang);
-    const rendered = renderPage(pages[lang], '/', 'sessions/PA-S001', undefined, html);
-    const quote =
-      lang === 'es'
-        ? '«Es arquitectura porque usa microservicios»'
-        : '“It is architecture because it uses microservices”';
-    const explanation = lang === 'es' ? 'el estilo de despliegue no' : 'the deployment style';
-    assert.match(
-      rendered,
-      new RegExp(`<li\\b[^>]*>\\s*<blockquote>\\s*<strong>${quote}:<\\/strong>`),
-    );
-    assert.match(
-      siteCss,
-      /> li:has\(> blockquote:only-child\)\s*\{[^}]*padding: 0;[^}]*border: 0;[^}]*background: transparent;/,
-    );
-    assert.ok(rendered.includes(explanation), `${lang}: preserve the explanation after the quote`);
-    assert.ok(rendered.includes(`${quote}:</strong>`), `${lang}: preserve the quoted wording`);
+    const rendered = renderS001Html(html, lang, '/');
+    assert.equal((html.match(/<pre\b/g) ?? []).length, 11);
+    assert.match(rendered, /<pre\b/);
+    assert.match(rendered, /https:\/\/www\.w3\.org\/TR\/WCAG22\//);
   }
 });
 

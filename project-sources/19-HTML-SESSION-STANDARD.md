@@ -41,7 +41,7 @@ El JSON separado es auxiliar de Git, no se necesita cargarlo en Sources. Usar el
   "requiredHeader": ["h1", "capability-paragraph"],
   "estimatedTimeColumns": ["Actividad", "Tiempo"],
   "estimatedTimeTotal": "Total",
-  "sections": ["structure", "estimated-time", "summary", "objective", "preview", "concepts", "main-topic", "integration", "theory-practice", "real-world", "production-example", "global-studio", "exercises", "sources", "work-resources", "deliverables", "checklist", "success-criteria", "bridge"],
+  "sections": ["structure", "estimated-time", "objective", "summary", "preview", "concepts", "main-topic", "integration", "theory-practice", "real-world", "production-example", "global-studio", "exercises", "sources", "work-resources", "deliverables", "checklist", "success-criteria", "bridge"],
   "initialSectionCount": 6,
   "subtopicPattern": "^subtopic-[1-9][0-9]*$",
   "allModes": ["mind-map", "flashcards", "simulator", "architecture-explorer", "decision-matrix"],

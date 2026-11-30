@@ -29,7 +29,7 @@ test('PA-S002 replaces the old route with the bilingual handoff HTML and keeps s
     assert.match(rendered, /<div class="page-intro"><h1>Monorepo/);
     assert.match(rendered, /<details class="toc" id="table-of-contents"><summary>/);
     assert.match(rendered, /<p class="lead">\s*(?:Decidir cuándo conviene|Decide when)/);
-    assert.match(rendered, /<p class="notice">/);
+    assert.doesNotMatch(rendered, /Borrador de revisión|Revision draft/);
     assert.equal((rendered.match(/class="toc-fab"/g) ?? []).length, 1);
     assert.match(rendered, /class="session-intro-component" id="estimated-time"/);
     assert.match(rendered, /class="session-intro-component" id="objective"/);

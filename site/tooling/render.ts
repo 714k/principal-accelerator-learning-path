@@ -1,6 +1,7 @@
 import type { Page } from './content.ts';
 import { hasMobileDiagramVariant, outputForDiagram, outputForMobileDiagram } from './diagrams.ts';
 import { renderCanonical, SUCCESS_IDS } from './canonical.ts';
+import { orderSessionReadingBlocks } from './session-reading-order.ts';
 import hljs from 'highlight.js';
 export function escapeHtml(value: string): string {
   return value.replace(
@@ -215,23 +216,33 @@ function globalNav(
       current === 'projects/portfolio/',
     ) +
     link(`${base}portfolio/`, es ? 'Portafolio público' : 'Public portfolio');
+  const s001 = sessionId === 'PA-S001';
   const s002 = sessionId === 'PA-S002';
-  const learnItems = s002
+  const learnItems = s001
     ? link(`${session}#concepts`, es ? 'Conceptos' : 'Concepts') +
       link(`${session}#main-topic`, es ? 'Tema principal' : 'Main topic') +
-      link(`${session}#visual-learning-studio`, es ? 'Estudio visual' : 'Visual learning') +
+      link(`${session}#global-studio`, es ? 'Estudio visual' : 'Visual learning') +
       link(`${session}#exercises`, es ? 'Ejercicios' : 'Exercises') +
-      link(`${session}#study-checklist`, es ? 'Lista de estudio' : 'Study checklist')
-    : link(`${session}#concepts`, es ? 'Conceptos' : 'Concepts') +
-      link(`${session}#main.p0-boundaries`, es ? 'Tema principal' : 'Main topic') +
-      link(`${session}#visual-learning-studio`, es ? 'Estudio visual' : 'Visual learning') +
-      link(`${session}#exercises`, es ? 'Ejercicios' : 'Exercises') +
-      link(`${session}#study-checklist`, es ? 'Lista de estudio' : 'Study checklist');
-  const resourceItems = s002
+      link(`${session}#checklist`, es ? 'Lista de estudio' : 'Study checklist')
+    : s002
+      ? link(`${session}#concepts`, es ? 'Conceptos' : 'Concepts') +
+        link(`${session}#main-topic`, es ? 'Tema principal' : 'Main topic') +
+        link(`${session}#visual-learning-studio`, es ? 'Estudio visual' : 'Visual learning') +
+        link(`${session}#exercises`, es ? 'Ejercicios' : 'Exercises') +
+        link(`${session}#study-checklist`, es ? 'Lista de estudio' : 'Study checklist')
+      : link(`${session}#concepts`, es ? 'Conceptos' : 'Concepts') +
+        link(`${session}#main.p0-boundaries`, es ? 'Tema principal' : 'Main topic') +
+        link(`${session}#visual-learning-studio`, es ? 'Estudio visual' : 'Visual learning') +
+        link(`${session}#exercises`, es ? 'Ejercicios' : 'Exercises') +
+        link(`${session}#study-checklist`, es ? 'Lista de estudio' : 'Study checklist');
+  const resourceItems = s001
     ? link(`${session}#sources`, es ? 'Fuentes y referencias' : 'Sources and references') +
-      link(`${session}#resources`, es ? 'Recursos' : 'Resources')
-    : link(`${session}#sources`, es ? 'Fuentes y referencias' : 'Sources and references') +
-      link(`${session}#resources`, es ? 'Recursos' : 'Resources');
+      link(`${session}#work-resources`, es ? 'Recursos' : 'Resources')
+    : s002
+      ? link(`${session}#sources`, es ? 'Fuentes y referencias' : 'Sources and references') +
+        link(`${session}#resources`, es ? 'Recursos' : 'Resources')
+      : link(`${session}#sources`, es ? 'Fuentes y referencias' : 'Sources and references') +
+        link(`${session}#resources`, es ? 'Recursos' : 'Resources');
   const navigationLabel = es
     ? variant === 'mobile'
       ? 'Navegación del programa móvil'
@@ -239,10 +250,10 @@ function globalNav(
     : variant === 'mobile'
       ? 'Mobile program navigation'
       : 'Program navigation';
-  const hasSidebarToggle = variant === 'desktop' && /^sessions\/PA-S\d{3}\/$/.test(current);
-  const desktopNavId = hasSidebarToggle ? ' id="desktop-curriculum"' : '';
+  const hasSidebarToggle = variant === 'desktop';
+  const desktopNavId = hasSidebarToggle ? ' id="site-curriculum"' : '';
   const closeButton = hasSidebarToggle
-    ? `<button class="sidebar-dialog-close" type="button" data-sidebar-close aria-label="${es ? 'Cerrar navegación' : 'Close navigation'}" title="${es ? 'Cerrar navegación' : 'Close navigation'}">${icon('close')}</button>`
+    ? `<button class="site-nav-close" type="button" data-sidebar-close aria-label="${es ? 'Cerrar navegación' : 'Close navigation'}" title="${es ? 'Cerrar navegación' : 'Close navigation'}">${icon('close')}</button>`
     : '';
   return `<div class="sidebar-content"><div class="sidebar-top"><a class="sidebar-brand" href="${root}"><span class="sidebar-logo">${icon('spark')}</span><span><strong>Principal Accelerator</strong><small>Learning Path</small></span></a>${closeButton}</div>${search}<nav class="curriculum" aria-label="${navigationLabel}"${desktopNavId}><a class="nav-home" href="${root}"${current === '' ? ' aria-current="page"' : ''}>${icon('dashboard')}<span>Dashboard</span></a>${group('grid', es ? 'Sesiones' : 'Sessions', sessionItems, current.startsWith('sessions/'), 5)}${group('layers', es ? 'Proyectos' : 'Projects', projectItems, current.startsWith('projects/'), 4)}${group('book', es ? 'Aprender' : 'Learn', learnItems)}${group('bookmark', es ? 'Recursos' : 'Resources', resourceItems)}</nav><p class="sidebar-foot">F0 · ${es ? 'Plataforma Accelerator' : 'Accelerator platform'}</p></div>`;
 }
@@ -332,9 +343,8 @@ function decorateProfessionalAreaTabs(markup: string, lang: 'es' | 'en'): string
         .map((paragraph, index) => {
           const label = markers[index]!;
           const content = paragraph.replace(
-            /^(<p\b[^>]*>)([\s\S]*?)(<\/p>)$/i,
-            (_match, opening: string, body: string, closing: string) =>
-              `${opening}${body.replace(label, '').trimStart()}${closing}`,
+            label,
+            '<span class="professional-area-label">$&</span>',
           );
           return `<div class="professional-area-panel" id="${groupId}-panel-${index + 1}" role="tabpanel" aria-labelledby="${groupId}-tab-${index + 1}" tabindex="0">${content}</div>`;
         })
@@ -348,7 +358,25 @@ export function normalizeSessionMarkup(
   lang: 'es' | 'en',
   decorateExternalLinks = false,
 ): string {
-  const withProfessionalAreaTabs = decorateProfessionalAreaTabs(markup, lang);
+  const responsiveImages = markup.replace(
+    /<img\b[^>]*\bsrc="([^"]+)"[^>]*>/gi,
+    (image, url: string, offset: number) => {
+      const prefix = markup.slice(0, offset);
+      if (prefix.lastIndexOf('<picture') > prefix.lastIndexOf('</picture>')) return image;
+      const source = url.match(/\/shared\/diagrams\/(.+)\.svg$/)?.[1];
+      if (
+        !source ||
+        source.endsWith('.mobile') ||
+        !hasMobileDiagramVariant(process.cwd(), `${source}.mmd`)
+      )
+        return image;
+      return `<picture class="responsive-diagram"><source media="(max-width: 52rem)" srcset="${url.replace(/\.svg$/, '.mobile.svg')}">${image}</picture>`;
+    },
+  );
+  const withProfessionalAreaTabs = decorateProfessionalAreaTabs(
+    orderSessionReadingBlocks(responsiveImages),
+    lang,
+  );
   const withConceptDisclosures = withProfessionalAreaTabs.replace(
     /<div\b(?=[^<>]*\bdata-concept(?:\s|=|>))[^>]*>[\s\S]*?<\/div>/g,
     (concept) => {
@@ -500,20 +528,12 @@ export function shell(
   const paS001 = /sessions\/PA-S001\//.test(current);
   const mainId = isSession ? 'main-content' : 'main';
   const skipTarget = mainId;
-  const bodyClass = isSession ? ` class="session-page${paS001 ? ' pa-s001' : ''}"` : '';
+  const bodyClass = ` class="site-page${isSession ? ` session-page${paS001 ? ' pa-s001' : ''}` : ''}"`;
   const footer = `<footer><span>Principal Accelerator Learning Path</span><span>Victor Zamudio | 2026</span></footer>`;
-  const sessionAssets = isSession
-    ? `<link rel="stylesheet" href="${base}assets/session-ui.css"><script defer src="${base}assets/session-ui.js"></script>`
-    : '';
-  const sidebarToggle = isSession
-    ? `<button class="desktop-nav-toggle" type="button" aria-controls="desktop-navigation-dialog" aria-expanded="false" aria-label="${es ? 'Abrir navegación' : 'Open navigation'}" title="${es ? 'Abrir navegación' : 'Open navigation'}" data-sidebar-toggle hidden>${icon('menu')}<span class="sr-only">${es ? 'Abrir navegación' : 'Open navigation'}</span></button>`
-    : '';
-  const desktopSidebar = globalNav(lang, base, current, 'desktop');
-  const sidebarDialog = isSession
-    ? `<dialog class="desktop-nav-dialog" id="desktop-navigation-dialog" aria-label="${es ? 'Navegación del programa' : 'Program navigation'}" data-sidebar-dialog open><aside class="site-sidebar">${desktopSidebar}</aside></dialog>`
-    : '';
-  const permanentSidebar = isSession ? '' : `<aside class="site-sidebar">${desktopSidebar}</aside>`;
-  return `<!DOCTYPE html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(title)} · Principal Accelerator Learning Path</title><link rel="stylesheet" href="${base}assets/site.css">${sessionAssets}<script type="module" src="${base}assets/concept-explorers.js"></script><script defer src="${base}assets/study.js"></script><script defer src="${base}assets/search.js"></script></head><body${bodyClass}><a class="skip" href="#${skipTarget}">${es ? 'Saltar al contenido' : 'Skip to content'}</a>${sidebarDialog}<div class="site-grid">${permanentSidebar}<div class="site-main-column"><header class="site-header">${sidebarToggle}<details class="mobile-global"><summary aria-label="${es ? 'Navegación' : 'Navigation'}">${icon('menu')}</summary>${globalNav(lang, base, current, 'mobile')}</details><a class="brand" href="${base}${lang}/">Principal Accelerator Learning Path</a><div class="header-context">${breadcrumb}<nav class="header-actions" aria-label="${es ? 'Idioma y tema' : 'Language and theme'}"><a lang="${es ? 'en' : 'es'}" hreflang="${es ? 'en' : 'es'}" href="${base}${other}">${es ? 'en' : 'es'}</a>${themeControl()}</nav></div></header><main id="${mainId}">${normalizeSessionMarkup(mainBody, lang, isSession)}</main>${footer}</div></div>${themeScript()}</body></html>`;
+  const sessionAssets = `<link rel="stylesheet" href="${base}assets/session-ui.css"><script defer src="${base}assets/session-ui.js"></script>`;
+  const sidebarToggle = `<button class="site-nav-toggle" type="button" aria-controls="site-navigation" aria-expanded="false" aria-label="${es ? 'Abrir navegación' : 'Open navigation'}" title="${es ? 'Abrir navegación' : 'Open navigation'}" data-sidebar-toggle hidden>${icon('menu')}</button>`;
+  const sidebar = `<aside class="site-sidebar site-navigation" id="site-navigation" aria-label="${es ? 'Navegación principal' : 'Main navigation'}" data-sidebar>${globalNav(lang, base, current, 'desktop')}</aside>`;
+  return `<!DOCTYPE html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(title)} · Principal Accelerator Learning Path</title><link rel="stylesheet" href="${base}assets/site.css">${sessionAssets}<script type="module" src="${base}assets/concept-explorers.js"></script><script defer src="${base}assets/study.js"></script><script defer src="${base}assets/search.js"></script></head><body${bodyClass}><a class="skip" href="#${skipTarget}">${es ? 'Saltar al contenido' : 'Skip to content'}</a>${sidebar}<div class="site-grid"><div class="site-main-column"><header class="site-header">${sidebarToggle}<a class="brand" href="${base}${lang}/">Principal Accelerator Learning Path</a><div class="header-context">${breadcrumb}<nav class="header-actions" aria-label="${es ? 'Idioma y tema' : 'Language and theme'}"><a lang="${es ? 'en' : 'es'}" hreflang="${es ? 'en' : 'es'}" href="${base}${other}">${es ? 'en' : 'es'}</a>${themeControl()}</nav></div></header><main id="${mainId}">${normalizeSessionMarkup(mainBody, lang, isSession)}</main>${footer}</div></div>${themeScript()}</body></html>`;
 }
 function inlineReferences(value: string): string {
   return escapeHtml(value).replace(/\[([A-Z][0-9]+)\]/g, '<a href="#ref-$1">[$1]</a>');
@@ -648,7 +668,6 @@ function renderSignalsTable(
   lang: 'es' | 'en',
   canonicalStatus: string,
   masteryStatus: string,
-  sessionStatus: Page['status'],
 ): string {
   const es = lang === 'es';
   const statusLabel = (status: string) =>
@@ -662,13 +681,7 @@ function renderSignalsTable(
       : status;
   const mastery =
     masteryStatus === 'not-assessed' ? (es ? 'Sin evaluar' : 'Not assessed') : masteryStatus;
-  const publication =
-    sessionStatus === 'editorial-draft'
-      ? es
-        ? 'Borrador editorial'
-        : 'Editorial draft'
-      : sessionStatus;
-  return `<div class="dashboard-table-wrap"><table class="dashboard-table"><caption>${es ? 'Estado y procedencia de las señales principales' : 'Status and source of key signals'}</caption><thead><tr><th scope="col">${es ? 'Señal' : 'Signal'}</th><th scope="col">${es ? 'Estado' : 'Status'}</th><th scope="col">${es ? 'Fuente' : 'Source'}</th></tr></thead><tbody><tr><th scope="row">${es ? 'Programa' : 'Program'}</th><td>${escapeHtml(statusLabel(canonicalStatus))}</td><td>07-PROGRESS.md</td></tr><tr><th scope="row">${es ? 'Dominio L1–L5' : 'L1–L5 mastery'}</th><td>${escapeHtml(mastery)}</td><td>data/mastery/PA-S001.json</td></tr><tr><th scope="row">${es ? 'Revisitas' : 'Revisits'}</th><td>${es ? 'Cola vacía' : 'Empty queue'}</td><td>07-PROGRESS.md</td></tr><tr><th scope="row">${es ? 'Publicación PA-S001' : 'PA-S001 publication'}</th><td>${escapeHtml(publication)}</td><td>site/${lang}/sessions/PA-S001/page.json</td></tr></tbody></table></div>`;
+  return `<div class="dashboard-table-wrap"><table class="dashboard-table"><caption>${es ? 'Estado y procedencia de las señales principales' : 'Status and source of key signals'}</caption><thead><tr><th scope="col">${es ? 'Señal' : 'Signal'}</th><th scope="col">${es ? 'Estado' : 'Status'}</th><th scope="col">${es ? 'Fuente' : 'Source'}</th></tr></thead><tbody><tr><th scope="row">${es ? 'Programa' : 'Program'}</th><td>${escapeHtml(statusLabel(canonicalStatus))}</td><td>07-PROGRESS.md</td></tr><tr><th scope="row">${es ? 'Dominio L1–L5' : 'L1–L5 mastery'}</th><td>${escapeHtml(mastery)}</td><td>data/mastery/PA-S001.json</td></tr><tr><th scope="row">${es ? 'Revisitas' : 'Revisits'}</th><td>${es ? 'Cola vacía' : 'Empty queue'}</td><td>07-PROGRESS.md</td></tr></tbody></table></div>`;
 }
 function mobileLinearFlow(
   figure: string,
@@ -908,7 +921,7 @@ export function renderPage(
     page.kind === 'session'
       ? `<nav class="breadcrumb" aria-label="Breadcrumb"><a href="${base}${page.lang}/">Dashboard</a><span aria-hidden="true">/</span><a href="${base}${page.lang}/sessions/">${es ? 'Sesiones' : 'Sessions'}</a><span aria-hidden="true">/</span><span>PA-S001</span></nav>`
       : `<nav class="breadcrumb" aria-label="Breadcrumb"><a href="${base}${page.lang}/">Dashboard</a><span aria-hidden="true">/</span><a href="${base}${page.lang}/projects/">${es ? 'Proyectos' : 'Projects'}</a><span aria-hidden="true">/</span><span>${escapeHtml(page.title)}</span></nav>`;
-  const intro = `${crumb}<div class="page-intro"><h1>${escapeHtml(page.title)}</h1><p class="lead">${escapeHtml(page.description)}</p><p class="notice">${es ? 'Borrador editorial · Dominio sin evaluar · Sin mediciones del alumno' : 'Editorial draft · Mastery not assessed · No learner measurements'}</p>${page.kind === 'session' ? `<noscript><p class="notice">${es ? 'La teoría y las respuestas son legibles; las casillas no se guardan sin JavaScript.' : 'Theory and answers remain readable; study boxes are not saved without JavaScript.'}</p></noscript>` : ''}</div>`;
+  const intro = `${crumb}<div class="page-intro"><h1>${escapeHtml(page.title)}</h1><p class="lead">${escapeHtml(page.description)}</p>${page.kind === 'session' ? `<noscript><p class="notice">${es ? 'La teoría y las respuestas son legibles; las casillas no se guardan sin JavaScript.' : 'Theory and answers remain readable; study boxes are not saved without JavaScript.'}</p></noscript>` : ''}</div>`;
   if (sourceSessionHtml && page.kind === 'session') {
     const sourceBody = placeTocFabsAtSectionEnds(
       renderSourceSessionLayout(sourceSessionHtml, page.lang, base, mobileDiagrams),
@@ -996,11 +1009,11 @@ export function home(
   const checklistTotal = session.dashboard.checklistIds.length;
   const body = `<div class="home-hero"><p class="eyebrow">F0 / PA-S001</p><h1>${es ? 'Panel de aprendizaje' : 'Learning dashboard'}</h1><p class="lead">${es ? 'Actividad de estudio local, estado canónico y evidencia se presentan por separado.' : 'Local study activity, canonical status, and evidence are shown separately.'}</p></div><div class="dashboard-grid">
   <section class="dash-card dash-card--featured" id="study"><p class="eyebrow">01 / ${es ? 'ESTUDIO' : 'STUDY'}</p><h2>${es ? 'Actividad marcada' : 'Marked study activity'}</h2><p data-study-summary>${es ? 'Las marcas de estudio locales aparecen aquí al habilitar JavaScript.' : 'Local study marks appear here when JavaScript is enabled.'}</p><figure class="study-chart" data-study-chart data-session-id="${escapeHtml(session.id)}" data-exercise-ids="${exerciseIds}" data-criteria-ids="${checklistIds}" data-success-ids="${successIds}"><figcaption>${es ? 'Barras · Marcas en este navegador' : 'Bar · Marks in this browser'}</figcaption><div class="chart-row"><label for="study-exercises">${es ? 'Ejercicios' : 'Exercises'}</label><progress id="study-exercises" data-study-progress="exercise" max="${exerciseTotal}"></progress><output data-study-count="exercise">— / ${exerciseTotal}</output></div><div class="chart-row"><label for="study-criteria">${es ? 'Criterios de repaso' : 'Review criteria'}</label><progress id="study-criteria" data-study-progress="criteria" max="${checklistTotal}"></progress><output data-study-count="criteria">— / ${checklistTotal}</output></div></figure>${renderStudyVisuals(lang, exerciseTotal, checklistTotal)}${renderStudyTable(lang, exerciseTotal, checklistTotal)}<p class="muted">${es ? 'Las visualizaciones y la tabla muestran actividad local, no dominio acreditado.' : 'The visualizations and table show local study activity, not assessed mastery.'}</p></section>
-  <section class="dash-card dash-card--wide" id="roadmap"><p class="eyebrow">02 / ROADMAP</p><h2>${es ? 'Sesiones disponibles' : 'Available sessions'}</h2><div class="dashboard-table-wrap"><table class="dashboard-table"><caption>${es ? 'Sesiones disponibles y estado editorial' : 'Available sessions and editorial status'}</caption><thead><tr><th scope="col">${es ? 'Sesión' : 'Session'}</th><th scope="col">${es ? 'Fase' : 'Phase'}</th><th scope="col">${es ? 'Publicación' : 'Publication'}</th></tr></thead><tbody><tr><th scope="row"><a href="${base}${lang}/sessions/PA-S001/">${escapeHtml(session.id)} · ${escapeHtml(session.title)}</a></th><td>F0</td><td>${es ? 'Borrador editorial' : 'Editorial draft'}</td></tr><tr><th scope="row"><a href="${base}${lang}/sessions/PA-S002/">PA-S002 · ${es ? 'Monorepo y estándares de ingeniería' : 'Monorepo and engineering standards'}</a></th><td>F0</td><td>${es ? 'Borrador editorial' : 'Editorial draft'}</td></tr><tr><th scope="row"><a href="${base}${lang}/sessions/PA-S003/">PA-S003 · ${es ? 'Arquitectura del portafolio y Learning Site' : 'Portfolio and Learning Site architecture'}</a></th><td>F0</td><td>${es ? 'Borrador editorial' : 'Editorial draft'}</td></tr><tr><th scope="row"><a href="${base}${lang}/sessions/PA-S004/">PA-S004 · ${es ? 'Sistemas de diseño, tokens y accesibilidad' : 'Design systems, tokens, and accessibility'}</a></th><td>F0</td><td>${es ? 'Borrador editorial' : 'Editorial draft'}</td></tr><tr><th scope="row"><a href="${base}${lang}/sessions/PA-S005/">PA-S005 · ${es ? 'Arquitectura de contenido ES/EN e internacionalización' : 'ES/EN content architecture and internationalization'}</a></th><td>F0</td><td>${es ? 'Borrador editorial' : 'Editorial draft'}</td></tr></tbody></table></div><p class="muted">${es ? 'F1–F5: sin sesiones publicadas todavía.' : 'F1–F5: no sessions published yet.'}</p></section>
-  <section class="dash-card dash-card--featured" id="signals"><p class="eyebrow">03 / ${es ? 'RESUMEN' : 'OVERVIEW'}</p><h2>${es ? 'Señales principales' : 'Key signals'}</h2>${renderSignalsTable(lang, canonicalStatus, masteryStatus, session.status)}<p class="muted">${es ? 'Cada fila conserva su fuente; la actividad local no modifica estos estados.' : 'Each row retains its source; local study activity does not modify these statuses.'}</p></section>
+  <section class="dash-card dash-card--wide" id="roadmap"><p class="eyebrow">02 / ROADMAP</p><h2>${es ? 'Sesiones disponibles' : 'Available sessions'}</h2><div class="dashboard-table-wrap"><table class="dashboard-table"><caption>${es ? 'Sesiones disponibles' : 'Available sessions'}</caption><thead><tr><th scope="col">${es ? 'Sesión' : 'Session'}</th><th scope="col">${es ? 'Fase' : 'Phase'}</th></tr></thead><tbody><tr><th scope="row"><a href="${base}${lang}/sessions/PA-S001/">${escapeHtml(session.id)} · ${escapeHtml(session.title)}</a></th><td>F0</td></tr><tr><th scope="row"><a href="${base}${lang}/sessions/PA-S002/">PA-S002 · ${es ? 'Monorepo y estándares de ingeniería' : 'Monorepo and engineering standards'}</a></th><td>F0</td></tr><tr><th scope="row"><a href="${base}${lang}/sessions/PA-S003/">PA-S003 · ${es ? 'Arquitectura del portafolio y Learning Site' : 'Portfolio and Learning Site architecture'}</a></th><td>F0</td></tr><tr><th scope="row"><a href="${base}${lang}/sessions/PA-S004/">PA-S004 · ${es ? 'Sistemas de diseño, tokens y accesibilidad' : 'Design systems, tokens, and accessibility'}</a></th><td>F0</td></tr><tr><th scope="row"><a href="${base}${lang}/sessions/PA-S005/">PA-S005 · ${es ? 'Arquitectura de contenido bilingüe e internacionalización' : 'Bilingual content architecture and internationalization'}</a></th><td>F0</td></tr></tbody></table></div><p class="muted">${es ? 'F1–F5: sin sesiones publicadas todavía.' : 'F1–F5: no sessions published yet.'}</p></section>
+  <section class="dash-card dash-card--featured" id="signals"><p class="eyebrow">03 / ${es ? 'RESUMEN' : 'OVERVIEW'}</p><h2>${es ? 'Señales principales' : 'Key signals'}</h2>${renderSignalsTable(lang, canonicalStatus, masteryStatus)}<p class="muted">${es ? 'Cada fila conserva su fuente; la actividad local no modifica estos estados.' : 'Each row retains its source; local study activity does not modify these statuses.'}</p></section>
   <section class="dash-card" id="status"><p class="eyebrow">04 / ${es ? 'ESTADO' : 'STATUS'}</p><h2>${es ? 'Estado general del programa' : 'Overall program status'}</h2><p><strong>${escapeHtml(statusLabel(canonicalStatus))}</strong></p><p class="muted">${es ? 'Fuente: 07-PROGRESS.md. Las marcas locales no modifican este estado.' : 'Source: 07-PROGRESS.md. Local marks do not change this status.'}</p></section>
   <section class="dash-card" id="mastery"><p class="eyebrow">05 / L1–L5</p><h2>${es ? 'Dominio respaldado' : 'Evidence-backed mastery'}</h2><p><strong>${masteryStatus === 'not-assessed' ? (es ? 'Sin evaluar' : 'Not assessed') : escapeHtml(masteryStatus)}</strong></p><p class="muted">${es ? 'No hay niveles ni mediciones asignados.' : 'No levels or measurements are assigned.'}</p></section>
-  <section class="dash-card" id="artifacts"><p class="eyebrow">06 / ${es ? 'ARTEFACTOS' : 'ARTIFACTS'}</p><h2>${es ? 'Artefactos públicos' : 'Public artifacts'}</h2><ul><li><a href="${base}${lang}/sessions/PA-S001/">${es ? 'Capítulo editorial PA-S001' : 'PA-S001 editorial chapter'}</a></li><li><a href="${base}${lang}/projects/portfolio/">${es ? 'Proyecto de portafolio P0' : 'P0 portfolio project'}</a></li></ul><p class="muted">${es ? 'Borradores publicados localmente; sin evidencia del estudiante validada.' : 'Locally built drafts; no learner evidence validated.'}</p></section>
+  <section class="dash-card" id="artifacts"><p class="eyebrow">06 / ${es ? 'ARTEFACTOS' : 'ARTIFACTS'}</p><h2>${es ? 'Artefactos públicos' : 'Public artifacts'}</h2><ul><li><a href="${base}${lang}/sessions/PA-S001/">${es ? 'Capítulo editorial PA-S001' : 'PA-S001 editorial chapter'}</a></li><li><a href="${base}${lang}/projects/portfolio/">${es ? 'Proyecto de portafolio P0' : 'P0 portfolio project'}</a></li></ul></section>
   <section class="dash-card" id="revisit"><p class="eyebrow">07 / REVISIT</p><h2>${es ? 'Revisitas' : 'Revisits'}</h2><p>${es ? 'La cola canónica está vacía.' : 'The canonical queue is empty.'}</p><p class="muted">${es ? 'Revisiones pendientes: decisiones, fallo controlado y equivalencia semántica ES/EN.' : 'Pending review: decisions, controlled failure, and ES/EN semantic equivalence.'}</p></section>
   <section class="dash-card dash-card--wide" id="projects"><p class="eyebrow">08 / P0</p><h2>${es ? 'Proyectos y sistemas' : 'Projects and systems'}</h2><div class="dashboard-table-wrap"><table class="dashboard-table"><caption>${es ? 'Productos P0 y estado canónico' : 'P0 products and canonical status'}</caption><thead><tr><th scope="col">${es ? 'Producto' : 'Product'}</th><th scope="col">${es ? 'Estado canónico' : 'Canonical status'}</th></tr></thead><tbody><tr><th scope="row"><a href="${base}${lang}/">Principal Accelerator Learning Path</a></th><td>${escapeHtml(statusLabel(systemsStatus))}</td></tr><tr><th scope="row"><a href="${base}${lang}/projects/portfolio/">${es ? 'Portafolio profesional' : 'Professional portfolio'}</a></th><td>${escapeHtml(statusLabel(systemsStatus))}</td></tr></tbody></table></div><p class="muted">${es ? 'Fuente: 07-PROGRESS.md; el registro canónico existente agrupa el estado P0.' : 'Source: 07-PROGRESS.md; the existing canonical record groups P0 status.'}</p></section>
   <section class="dash-card" id="activity"><p class="eyebrow">09 / ${es ? 'ACTIVIDAD' : 'ACTIVITY'}</p><h2>${es ? 'Actividad y siguiente trabajo' : 'Activity and next work'}</h2><p>${es ? 'Sin actividad del estudiante registrada en fuentes canónicas.' : 'No learner activity recorded in canonical sources.'}</p><p>${es ? 'Siguiente: PA-S001, revisión del capítulo y ejercicios propios.' : 'Next: PA-S001, chapter review and learner exercises.'}</p></section>
@@ -1009,7 +1022,7 @@ export function home(
 }
 export function sessionsIndex(lang: 'es' | 'en', base: string): string {
   const es = lang === 'es';
-  const body = `<nav class="breadcrumb" aria-label="Breadcrumb"><a href="${base}${lang}/">Dashboard</a><span aria-hidden="true">/</span><span>${es ? 'Sesiones' : 'Sessions'}</span></nav><p class="eyebrow">F0</p><h1>${es ? 'Sesiones' : 'Sessions'}</h1><p class="lead">${es ? 'Índice publicable de sesiones disponibles.' : 'Publishable index of available sessions.'}</p><div class="cards"><a class="card" href="${base}${lang}/sessions/PA-S001/"><span>PA-S001</span><h2>${es ? 'Fundamentos de ingeniería de software: arquitectura, plataforma y alcance Staff → Principal' : 'Fundamentals of software engineering: architecture, platform and scope Staff → Principal'}</h2><p>${es ? 'Borrador editorial bilingüe; evidencia de dominio pendiente.' : 'Bilingual editorial draft; mastery evidence pending.'}</p></a><a class="card" href="${base}${lang}/sessions/PA-S002/"><span>PA-S002</span><h2>${es ? 'Monorepo y estándares de ingeniería' : 'Monorepo and engineering standards'}</h2><p>${es ? 'Borrador editorial bilingüe; dominio sin evaluar.' : 'Editorial draft; mastery not assessed.'}</p></a><a class="card" href="${base}${lang}/sessions/PA-S003/"><span>PA-S003</span><h2>${es ? 'Arquitectura del portafolio y Learning Site' : 'Portfolio and Learning Site architecture'}</h2><p>${es ? 'Borrador editorial bilingüe; dominio sin evaluar.' : 'Editorial draft; mastery not assessed.'}</p></a><a class="card" href="${base}${lang}/sessions/PA-S004/"><span>PA-S004</span><h2>${es ? 'Sistemas de diseño, tokens y accesibilidad' : 'Design systems, tokens, and accessibility'}</h2><p>${es ? 'Borrador editorial bilingüe; dominio sin evaluar.' : 'Editorial draft; mastery not assessed.'}</p></a><a class="card" href="${base}${lang}/sessions/PA-S005/"><span>PA-S005</span><h2>${es ? 'Arquitectura de contenido ES/EN e internacionalización' : 'ES/EN content architecture and internationalization'}</h2><p>${es ? 'Borrador editorial bilingüe; dominio sin evaluar.' : 'Editorial draft; mastery not assessed.'}</p></a></div>`;
+  const body = `<nav class="breadcrumb" aria-label="Breadcrumb"><a href="${base}${lang}/">Dashboard</a><span aria-hidden="true">/</span><span>${es ? 'Sesiones' : 'Sessions'}</span></nav><p class="eyebrow">F0</p><h1>${es ? 'Sesiones' : 'Sessions'}</h1><p class="lead">${es ? 'Índice publicable de sesiones disponibles.' : 'Publishable index of available sessions.'}</p><div class="cards"><a class="card" href="${base}${lang}/sessions/PA-S001/"><span>PA-S001</span><h2>${es ? 'Fundamentos de ingeniería de software: arquitectura, plataforma y alcance Staff → Principal' : 'Fundamentals of software engineering: architecture, platform and scope Staff → Principal'}</h2></a><a class="card" href="${base}${lang}/sessions/PA-S002/"><span>PA-S002</span><h2>${es ? 'Monorepo y estándares de ingeniería' : 'Monorepo and engineering standards'}</h2></a><a class="card" href="${base}${lang}/sessions/PA-S003/"><span>PA-S003</span><h2>${es ? 'Arquitectura del portafolio y Learning Site' : 'Portfolio and Learning Site architecture'}</h2></a><a class="card" href="${base}${lang}/sessions/PA-S004/"><span>PA-S004</span><h2>${es ? 'Sistemas de diseño, tokens y accesibilidad' : 'Design systems, tokens, and accessibility'}</h2></a><a class="card" href="${base}${lang}/sessions/PA-S005/"><span>PA-S005</span><h2>${es ? 'Arquitectura de contenido bilingüe e internacionalización' : 'Bilingual content architecture and internationalization'}</h2></a></div>`;
   return shell(
     lang,
     es ? 'Sesiones' : 'Sessions',

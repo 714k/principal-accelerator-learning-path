@@ -1,51 +1,201 @@
 (() => {
-  const session = document.querySelector('.session-page');
-  if (!session) return;
-
-  const sidebarToggle = session.querySelector('[data-sidebar-toggle]');
-  const desktopDialog = sidebarToggle
-    ?.closest('.site-main-column')
-    ?.ownerDocument.getElementById(sidebarToggle.getAttribute('aria-controls') ?? '');
-  const desktopSidebar = desktopDialog?.querySelector('.site-sidebar');
-  const desktopNav = desktopSidebar?.querySelector('#desktop-curriculum');
-  const sidebarClose = desktopDialog?.querySelector('[data-sidebar-close]');
-  if (sidebarToggle && desktopDialog && desktopSidebar && desktopNav) {
+  const sidebarToggle = document.querySelector('[data-sidebar-toggle]');
+  const sidebar = document.getElementById(sidebarToggle?.getAttribute('aria-controls') ?? '');
+  const sidebarClose = sidebar?.querySelector('[data-sidebar-close]');
+  const mainColumn = document.querySelector('.site-main-column');
+  if (sidebarToggle && sidebar && sidebarClose && mainColumn) {
+    const mobile = globalThis.matchMedia('(max-width: 59.999rem)');
     const labels =
       document.documentElement.lang === 'es'
         ? { open: 'Abrir navegación', close: 'Cerrar navegación' }
         : { open: 'Open navigation', close: 'Close navigation' };
-    const setExpandedState = (expanded) => {
-      const label = expanded ? labels.close : labels.open;
-      sidebarToggle.setAttribute('aria-expanded', String(expanded));
-      sidebarToggle.setAttribute('aria-label', label);
-      sidebarToggle.title = label;
+    const setOpen = (open, returnFocus = false) => {
+      document.body.dataset.navigationOpen = String(open);
+      sidebar.hidden = !open;
+      sidebarToggle.setAttribute('aria-expanded', String(open));
+      sidebarToggle.setAttribute('aria-label', open ? labels.close : labels.open);
+      sidebarToggle.title = open ? labels.close : labels.open;
+      if (returnFocus) sidebarToggle.focus({ preventScroll: true });
     };
-    const closeDialog = () => {
-      if (desktopDialog.open) desktopDialog.close();
-    };
-
+    document.body.dataset.navigationEnhanced = 'true';
     sidebarToggle.hidden = false;
+    setOpen(false);
     sidebarToggle.addEventListener('click', () => {
-      if (!desktopDialog.open) {
-        desktopDialog.showModal();
-        setExpandedState(true);
-        sidebarClose?.focus();
-      } else closeDialog();
+      const open = sidebar.hidden;
+      setOpen(open);
+      if (open) sidebarClose.focus({ preventScroll: true });
     });
-    sidebarClose?.addEventListener('click', closeDialog);
-    desktopDialog.addEventListener('close', () => {
-      setExpandedState(false);
-      sidebarToggle.focus();
+    sidebarClose.addEventListener('click', () => setOpen(false, true));
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !sidebar.hidden) {
+        event.preventDefault();
+        setOpen(false, true);
+      }
     });
-    desktopDialog.addEventListener('click', (event) => {
-      if (event.target === desktopDialog) closeDialog();
+    sidebar.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => setOpen(false, true));
     });
-    desktopNav.querySelectorAll('a').forEach((link) => {
-      link.addEventListener('click', closeDialog);
-    });
-    if (desktopDialog.open) desktopDialog.open = false;
-    setExpandedState(false);
+    // Reveal content before keyboard or touch interaction on the narrow-screen strip.
+    for (const type of ['pointerdown', 'focusin']) {
+      mainColumn.addEventListener(type, (event) => {
+        if (mobile.matches && !sidebar.hidden && !sidebarToggle.contains(event.target))
+          setOpen(false);
+      });
+    }
   }
+
+  const session = document.querySelector('.session-page');
+  if (!session) return;
+
+  session.querySelectorAll('.copy-mermaid').forEach((copy) => {
+    copy.addEventListener('click', async () => {
+      const source = copy.closest('details')?.querySelector('code')?.textContent;
+      if (!source) return;
+      const english = document.documentElement.lang.startsWith('en');
+      try {
+        await globalThis.navigator.clipboard.writeText(source);
+        copy.textContent = english ? 'Copied' : 'Copiado';
+      } catch {
+        copy.textContent = english ? 'Select the code to copy' : 'Selecciona el código para copiar';
+      }
+    });
+  });
+
+  // Session handoffs keep their authored widget data in inert JSON. The shared
+  // runtime supplies the behavior for both language routes.
+  session.querySelectorAll('[data-model-widget]').forEach((widget) => {
+    const type = widget.dataset.widget;
+    const data = widget.querySelector('script[type="application/json"]');
+    const model = data ? JSON.parse(data.textContent) : null;
+    const panel = widget.querySelector('.panel');
+    const english = document.documentElement.lang.startsWith('en');
+    if ((type === 'mind-map' || type === 'architecture-explorer') && model && panel) {
+      const branch = widget.querySelector('.branch');
+      const rootLabel = branch?.querySelector(':scope > strong');
+      if (rootLabel) branch.before(rootLabel);
+      const buttons = [...widget.querySelectorAll('button[data-node]')];
+      const select = (button) => {
+        buttons.forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+        const node = model[button.dataset.node];
+        if (!node) return;
+        panel.replaceChildren();
+        const heading = document.createElement('strong');
+        heading.textContent = node.title;
+        const definition = document.createElement('p');
+        definition.textContent = node.definition;
+        const example = document.createElement('p');
+        example.textContent = `${english ? 'Example' : 'Ejemplo'}: ${node.example}`;
+        const relation = document.createElement('p');
+        relation.textContent = `${english ? 'Relationship' : 'Relación'}: ${node.relation}`;
+        panel.append(heading, definition, example, relation);
+      };
+      buttons.forEach((button) => button.addEventListener('click', () => select(button)));
+      if (buttons[0]) select(buttons[0]);
+    } else if (type === 'flashcards' && Array.isArray(model)) {
+      const previous = widget.querySelector('[data-act="prev"]');
+      const next = widget.querySelector('[data-act="next"]');
+      const flip = widget.querySelector('[data-act="flip"]');
+      const question = widget.querySelector('.question');
+      const answer = widget.querySelector('.answer');
+      const counter = widget.querySelector('.counter');
+      if (!previous || !next || !flip || !question || !answer || !counter) return;
+      let index = 0;
+      let revealed = false;
+      const render = () => {
+        counter.textContent = `${index + 1} / ${model.length}`;
+        question.textContent = model[index].q;
+        answer.textContent = `${model[index].a} ${english ? 'Example' : 'Ejemplo'}: ${model[index].ex}`;
+        answer.hidden = !revealed;
+        flip.textContent = revealed
+          ? english
+            ? 'Hide answer'
+            : 'Ocultar respuesta'
+          : english
+            ? 'Reveal answer'
+            : 'Revelar respuesta';
+        flip.setAttribute('aria-expanded', String(revealed));
+        previous.disabled = index === 0;
+        next.disabled = index === model.length - 1;
+      };
+      previous.addEventListener('click', () => {
+        index -= 1;
+        revealed = false;
+        render();
+      });
+      next.addEventListener('click', () => {
+        index += 1;
+        revealed = false;
+        render();
+      });
+      flip.addEventListener('click', () => {
+        revealed = !revealed;
+        render();
+      });
+      render();
+    } else if (type === 'simulator' && model && panel) {
+      const select = widget.querySelector('select');
+      if (!select) return;
+      const render = () => {
+        const index = Number(select.value);
+        const locale = model.choices[index];
+        panel.textContent = `${locale} → ${model.outcomes[index]}`;
+        if (model.intl) {
+          panel.textContent += ` | 1234.5 MXN: ${new Intl.NumberFormat(locale, { style: 'currency', currency: 'MXN' }).format(1234.5)} | ${english ? 'UTC date' : 'Fecha UTC'}: ${new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date('2026-11-29T12:00:00Z'))} | ${english ? 'Category for 2' : 'Categoría de 2'}: ${new Intl.PluralRules(locale).select(2)}`;
+        }
+      };
+      select.addEventListener('change', render);
+      render();
+    } else if (type === 'decision-matrix' && panel) {
+      const rows = [...widget.querySelectorAll('tbody tr')];
+      const labels = [...widget.querySelectorAll('thead th')]
+        .slice(1, 3)
+        .map((th) => th.textContent.trim());
+      const ranges = [...widget.querySelectorAll('.decision-matrix-controls input[type="range"]')];
+      const render = () => {
+        let total = 0;
+        const totals = [0, 0];
+        rows.forEach((row, index) => {
+          const weight = Number(ranges[index]?.value || 0);
+          total += weight;
+          totals[0] += weight * Number(row.cells[1].textContent);
+          totals[1] += weight * Number(row.cells[2].textContent);
+        });
+        panel.replaceChildren();
+        if (!total) {
+          panel.textContent = english
+            ? 'No weights: there is no ranking.'
+            : 'Sin pesos: no existe ranking.';
+          return;
+        }
+        const scores = totals.map((value) => value / total);
+        scores.forEach((score, index) => {
+          const line = document.createElement('p');
+          line.textContent = `${labels[index]}: ${score.toFixed(2)} / 5`;
+          const bar = document.createElement('progress');
+          bar.max = 5;
+          bar.value = score;
+          bar.setAttribute('aria-label', labels[index]);
+          panel.append(line, bar);
+        });
+        const ranking = document.createElement('p');
+        ranking.textContent =
+          totals[0] === totals[1]
+            ? english
+              ? 'Tie'
+              : 'Empate'
+            : totals[0] > totals[1]
+              ? english
+                ? `First: ${labels[0]}; prioritizes consistency.`
+                : `Primera: ${labels[0]}; prioriza consistencia.`
+              : english
+                ? `First: ${labels[1]}; prioritizes autonomy.`
+                : `Primera: ${labels[1]}; prioriza autonomía.`;
+        panel.append(ranking);
+      };
+      ranges.forEach((range) => range.addEventListener('input', render));
+      render();
+    }
+  });
 
   const makeCodeToken = (value, type) => {
     const token = document.createElement('span');
@@ -977,6 +1127,386 @@
     if (text) element.textContent = text;
     return element;
   };
+  const itemsWidgets = [...session.querySelectorAll('[data-items-widget]')];
+  if (itemsWidgets.length) {
+    const english = document.documentElement.lang.startsWith('en');
+    const element = (tag, className = '', value = '') => {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      node.textContent = value;
+      return node;
+    };
+    const button = (label, action) => {
+      const node = element('button', '', label);
+      node.type = 'button';
+      node.addEventListener('click', action);
+      return node;
+    };
+    const makeItemsMap = (widget, items, architecture, widgetIndex) => {
+      const root = widget.querySelector('.widget-ui');
+      if (!root || !items.length) return;
+      let selected = 0;
+      const controls = element('div', 'mind-map-controls');
+      const visual = element('div', 'session-map-visual');
+      const panel = element('div', 'widget-panel');
+      panel.setAttribute('aria-live', 'polite');
+      visual.setAttribute('role', 'region');
+      visual.setAttribute(
+        'aria-label',
+        english ? 'Interactive concept map' : 'Mapa de conceptos interactivo',
+      );
+      visual.tabIndex = 0;
+      const mobile = globalThis.matchMedia('(max-width: 42rem)');
+      const select = items.length > 3 ? document.createElement('select') : null;
+      const sourceButtons = items.map((item, index) => {
+        const control = button(item.term, () => choose(index));
+        control.dataset.node = String(index);
+        control.dataset.tone = mapToneFor(item.term);
+        control.setAttribute('aria-pressed', String(index === 0));
+        return control;
+      });
+      if (select) {
+        const label = element('label', '', english ? 'Concept' : 'Concepto');
+        items.forEach((item, index) => {
+          const option = element('option', '', item.term);
+          option.value = String(index);
+          select.append(option);
+        });
+        select.addEventListener('change', () => choose(Number(select.value)));
+        label.append(select);
+        controls.append(label);
+      } else sourceButtons.forEach((control) => controls.append(control));
+      const source = element('div', 'architecture-explorer-node-source');
+      source.hidden = true;
+      if (select) sourceButtons.forEach((control) => source.append(control));
+      const relation = architecture
+        ? english
+          ? 'Example dependencies: the selected element relates to its neighbors in the exploration graph; operational boundaries must be validated in each implementation.'
+          : 'Dependencias del ejemplo: el elemento seleccionado se relaciona con sus vecinos del grafo de exploración; los límites operativos deben validarse en cada implementación.'
+        : english
+          ? 'Study relationships: the selected concept and the preceding/following concepts in the sequence; these edges are pedagogical relationships.'
+          : 'Relaciones de estudio: concepto seleccionado y conceptos anteriores/siguientes de la secuencia; estas aristas son relaciones pedagógicas.';
+      const draw = () => {
+        const narrow = mobile.matches;
+        const points = narrow
+          ? [
+              { x: 28, y: 16 },
+              { x: 28, y: 156 },
+              { x: 28, y: 296 },
+            ]
+          : [
+              { x: 260, y: 20 },
+              { x: 50, y: 174 },
+              { x: 430, y: 174 },
+            ];
+        const width = narrow ? 264 : 240;
+        const svg = makeSvgElement('svg', {
+          viewBox: narrow ? '0 0 320 390' : '0 0 720 270',
+          class: 'session-map-graph session-map-generated-graph',
+          role: 'group',
+          'aria-label': english
+            ? 'Selected concept and its adjacent concepts'
+            : 'Concepto seleccionado y conceptos adyacentes',
+        });
+        svg.append(
+          makeSvgElement(
+            'title',
+            {},
+            english ? 'Concept relationships' : 'Relaciones entre conceptos',
+          ),
+          makeSvgElement('desc', {}, relation),
+        );
+        const markerId = `items-map-arrow-${widgetIndex}`;
+        const defs = makeSvgElement('defs');
+        const marker = makeSvgElement('marker', {
+          id: markerId,
+          viewBox: '0 0 10 10',
+          refX: 8,
+          refY: 5,
+          markerWidth: 6,
+          markerHeight: 6,
+          orient: 'auto-start-reverse',
+        });
+        marker.append(
+          makeSvgElement('path', { d: 'M 0 0 L 10 5 L 0 10 z', class: 'session-map-arrow' }),
+        );
+        defs.append(marker);
+        svg.append(defs);
+        const neighbors = [
+          selected,
+          (selected + 1) % items.length,
+          (selected + items.length - 1) % items.length,
+        ];
+        for (let index = 1; index < neighbors.length; index++) {
+          const target = points[index];
+          const path = narrow
+            ? index === 1
+              ? `M 160 88 V ${target.y - 8}`
+              : `M 26 50 H 12 V ${target.y + 34} H 20`
+            : `M 380 95 C 380 135, ${target.x + width / 2} 132, ${target.x + width / 2} ${target.y - 8}`;
+          svg.append(
+            makeSvgElement('path', {
+              d: path,
+              class: 'session-map-edge session-map-edge--directed is-active',
+              'marker-end': `url(#${markerId})`,
+            }),
+          );
+        }
+        neighbors.forEach((itemIndex, index) => {
+          const item = items[itemIndex];
+          const object = makeSvgElement('foreignObject', {
+            x: points[index].x,
+            y: points[index].y,
+            width,
+            height: 72,
+            class: 'session-map-node-object',
+          });
+          const node = button(item.term, () => choose(itemIndex));
+          node.className = 'session-map-node-button';
+          node.dataset.tone = mapToneFor(item.term);
+          node.setAttribute('aria-pressed', String(index === 0));
+          node.setAttribute('aria-controls', panel.id);
+          object.append(node);
+          svg.append(object);
+        });
+        visual.querySelector('svg')?.remove();
+        visual.prepend(svg);
+      };
+      const choose = (index) => {
+        selected = index;
+        if (select) select.value = String(index);
+        sourceButtons.forEach((control, controlIndex) =>
+          control.setAttribute('aria-pressed', String(controlIndex === index)),
+        );
+        const item = items[index];
+        panel.replaceChildren(
+          element('strong', '', item.term),
+          element('p', '', item.def),
+          element('p', '', item.example),
+          element('p', '', relation),
+        );
+        draw();
+      };
+      panel.id = `items-map-${widgetIndex}-detail`;
+      root.replaceWith(visual, controls, source, panel);
+      addMindMapLegend(
+        visual,
+        [...new Set(items.map((item) => mapToneFor(item.term)))],
+        english
+          ? 'Dotted arrows: selected concept to its sequence neighbors'
+          : 'Flechas punteadas: del concepto seleccionado a sus vecinos de secuencia',
+      );
+      mobile.addEventListener('change', draw);
+      choose(0);
+    };
+    const makeItemsFlashcards = (widget, items, widgetIndex) => {
+      const root = widget.querySelector('.widget-ui');
+      if (!root || !items.length) return;
+      let index = 0;
+      let revealed = false;
+      const deck = element('div', 'session-flashcards');
+      const controls = element('div', 'session-flashcard-controls');
+      const count = element('span', 'session-flashcard-count');
+      const card = button('', () => {
+        revealed = !revealed;
+        render();
+      });
+      card.className = 'session-flashcard-face';
+      card.id = `items-flashcard-${widgetIndex}`;
+      const front = element('p');
+      const back = element('p');
+      back.id = `items-flashcard-${widgetIndex}-answer`;
+      card.setAttribute('aria-controls', back.id);
+      const previous = button('', () => {
+        index = (index - 1 + items.length) % items.length;
+        revealed = false;
+        render();
+      });
+      previous.dataset.direction = 'previous';
+      previous.setAttribute('aria-label', english ? 'Previous card' : 'Tarjeta anterior');
+      const next = button('', () => {
+        index = (index + 1) % items.length;
+        revealed = false;
+        render();
+      });
+      next.dataset.direction = 'next';
+      next.setAttribute('aria-label', english ? 'Next card' : 'Tarjeta siguiente');
+      controls.append(previous, count, next);
+      card.append(front, back);
+      deck.append(controls, card);
+      root.replaceWith(deck);
+      const render = () => {
+        const item = items[index];
+        count.textContent = `${index + 1} / ${items.length}`;
+        front.textContent = english
+          ? `What does ${item.term} mean, and how would you identify it in software?`
+          : `¿Qué significa ${item.term} y cómo lo identificarías en software?`;
+        back.textContent = `${item.def} ${english ? 'Example' : 'Ejemplo'}: ${item.example}`;
+        front.hidden = revealed;
+        back.hidden = !revealed;
+        card.setAttribute('aria-expanded', String(revealed));
+        card.setAttribute(
+          'aria-label',
+          revealed
+            ? english
+              ? 'Show question'
+              : 'Mostrar pregunta'
+            : english
+              ? 'Reveal answer'
+              : 'Revelar respuesta',
+        );
+      };
+      render();
+    };
+    const makeItemsSimulator = (widget, widgetIndex) => {
+      const root = widget.querySelector('.widget-ui');
+      if (!root) return;
+      const group = element('fieldset');
+      const legend = element(
+        'legend',
+        '',
+        english ? 'Hypothetical concurrent requests' : 'Solicitudes concurrentes hipotéticas',
+      );
+      const countLabel = element(
+        'label',
+        '',
+        english ? 'Concurrent requests' : 'Solicitudes concurrentes hipotéticas',
+      );
+      const range = document.createElement('input');
+      range.type = 'range';
+      range.min = '1';
+      range.max = '10';
+      range.value = '3';
+      range.id = `items-simulator-${widgetIndex}-requests`;
+      countLabel.htmlFor = range.id;
+      const count = element('output', '', '3');
+      count.htmlFor = range.id;
+      countLabel.append(range, count);
+      const failureLabel = element(
+        'label',
+        '',
+        english ? 'Simulate an unavailable dependency' : 'Simular dependencia indisponible',
+      );
+      const failure = document.createElement('input');
+      failure.type = 'checkbox';
+      failureLabel.prepend(failure);
+      const progress = document.createElement('progress');
+      progress.max = 10;
+      progress.value = 3;
+      progress.setAttribute('aria-label', english ? 'Accepted requests' : 'Solicitudes aceptadas');
+      const panel = element('div', 'panel');
+      panel.setAttribute('aria-live', 'polite');
+      group.append(legend, countLabel, failureLabel);
+      root.replaceWith(group, progress, panel);
+      const render = () => {
+        const requests = Number(range.value),
+          unavailable = failure.checked;
+        const accepted = unavailable ? 0 : Math.min(requests, 4);
+        const rejected = unavailable ? requests : Math.max(0, requests - 4);
+        count.value = String(requests);
+        progress.value = accepted;
+        panel.textContent = english
+          ? `Teaching model: fixed capacity of 4; ${requests} requests; ${accepted} accepted and ${rejected} rejected. ${unavailable ? 'The dependency is down: response 503 and zero confirmations.' : 'When requests exceed capacity, the excess must receive 409 and must not change the invariant.'} Formula: accepted = min(requests, capacity) when the service is available; accepted = 0 during an outage. These are not real measurements.`
+          : `Modelo didáctico: cupo fijo de 4; ${requests} solicitudes; ${accepted} aceptadas y ${rejected} rechazadas. ${unavailable ? 'La dependencia está caída: respuesta 503 y cero confirmaciones.' : 'Si hay más solicitudes que cupo, el excedente debe recibir 409 y no modificar la invariante.'} La fórmula es aceptadas = min(solicitudes, cupo) si el servicio está disponible; en caída aceptadas = 0. No son mediciones reales.`;
+      };
+      range.addEventListener('input', render);
+      failure.addEventListener('change', render);
+      render();
+    };
+    const makeItemsMatrix = (widget, widgetIndex) => {
+      const root = widget.querySelector('.widget-ui');
+      if (!root) return;
+      const names = english
+        ? ['Modular monolith', 'Separate services', 'Shared platform']
+        : ['Monolito modular', 'Servicios separados', 'Plataforma compartida'];
+      const criteria = english
+        ? ['Simplicity', 'Independence', 'Operations']
+        : ['Simplicidad', 'Independencia', 'Operación'];
+      const baseScores = [
+        [5, 2, 5],
+        [3, 5, 2],
+        [3, 4, 3],
+      ];
+      const intro = element(
+        'p',
+        '',
+        english
+          ? 'Hypothetical scores from 1 to 5 per criterion. Adjust the weights; selection is based on a weighted average, not on company evidence.'
+          : 'Puntuaciones hipotéticas 1–5 por criterio. Ajusta los pesos; la selección se basa en una media ponderada, no en evidencia empresarial.',
+      );
+      const group = element('fieldset', 'decision-matrix-controls');
+      group.append(element('legend', '', english ? 'Criterion weights' : 'Pesos de los criterios'));
+      const ranges = criteria.map((criterion, index) => {
+        const control = element('div', 'range-control');
+        const label = element('label', '', `${criterion} (${english ? 'weight' : 'peso'} 0–5)`);
+        const range = document.createElement('input');
+        range.type = 'range';
+        range.min = '0';
+        range.max = '5';
+        range.value = String([3, 2, 2][index]);
+        range.id = `items-matrix-${widgetIndex}-weight-${index}`;
+        label.htmlFor = range.id;
+        const output = element('output', '', range.value);
+        output.htmlFor = range.id;
+        control.append(label, range, output);
+        group.append(control);
+        return range;
+      });
+      const result = element('div', 'panel');
+      result.setAttribute('aria-live', 'polite');
+      root.replaceWith(intro, group, result);
+      const render = () => {
+        const weights = ranges.map((range) => Number(range.value));
+        const total = weights.reduce((sum, value) => sum + value, 0);
+        result.replaceChildren();
+        if (!total) {
+          result.append(
+            element(
+              'p',
+              '',
+              english
+                ? 'All weights are zero. There is no valid ranking; assign at least one weight.'
+                : 'Todos los pesos son cero. No existe ranking válido; asigna al menos un peso.',
+            ),
+          );
+          return;
+        }
+        const scores = baseScores.map(
+          (row) => row.reduce((sum, value, index) => sum + value * weights[index], 0) / total,
+        );
+        const order = [0, 1, 2].sort((a, b) => scores[b] - scores[a]);
+        order.forEach((index) => {
+          result.append(element('p', '', `${names[index]} — ${scores[index].toFixed(2)} / 5`));
+          const bar = document.createElement('progress');
+          bar.max = 5;
+          bar.value = scores[index];
+          bar.setAttribute('aria-label', names[index]);
+          result.append(bar);
+        });
+        result.append(
+          element(
+            'p',
+            'small',
+            english
+              ? 'Formula: Σ(weight × score) / Σ(weights). If scores tie, the decision remains tied; review constraints instead of forcing a winner. Arbitrary illustrative scores, subject to revision with evidence.'
+              : 'Fórmula: Σ(peso × puntuación) / Σ(pesos). Si las puntuaciones empatan, la decisión permanece empatada; revisa restricciones, no fuerces un ganador. Puntuaciones ilustrativas arbitrarias, revisables con evidencia.',
+          ),
+        );
+      };
+      ranges.forEach((range) => range.addEventListener('input', render));
+      render();
+    };
+    itemsWidgets.forEach((widget, index) => {
+      const items = JSON.parse(widget.dataset.items || '[]');
+      if (widget.dataset.widget === 'mind-map') makeItemsMap(widget, items, false, index + 1);
+      else if (widget.dataset.widget === 'architecture-explorer')
+        makeItemsMap(widget, items, true, index + 1);
+      else if (widget.dataset.widget === 'flashcards')
+        makeItemsFlashcards(widget, items, index + 1);
+      else if (widget.dataset.widget === 'simulator') makeItemsSimulator(widget, index + 1);
+      else if (widget.dataset.widget === 'decision-matrix') makeItemsMatrix(widget, index + 1);
+    });
+  }
   const mapDetailPanelFor = (widget) =>
     widget.querySelector('.widget-panel, .panel, .widget-output, [aria-live="polite"]');
   const ensureMapDetailId = (widget, panel) => {
@@ -993,16 +1523,141 @@
       ...widget.querySelectorAll(
         '.node-grid button, .mind-graph button, .mind-map-controls button, #global-map-chapters button, [data-concept]',
       ),
-    ].filter(
-      (button, index, buttons) =>
-        !button.classList.contains('session-map-node-button') && buttons.indexOf(button) === index,
-    );
+    ]
+      .filter(
+        (button, index, buttons) =>
+          !button.matches('.session-map-node-button, [role="tab"]') &&
+          buttons.indexOf(button) === index,
+      )
+      .sort(
+        (a, b) => Number(a.dataset.mapSourceIndex || 0) - Number(b.dataset.mapSourceIndex || 0),
+      );
   const mapControlsFor = (button) =>
     button.closest(
       '.session-map-selector, .mind-map-controls, #global-map-chapters, .node-grid, .mind-graph',
     ) || button.parentElement;
   const mindMapSvgFor = (widget) =>
     widget.querySelector('svg.session-map-graph, :scope > svg, .node-grid > svg');
+  session
+    .querySelectorAll('[data-model-widget][data-widget="mind-map"]')
+    .forEach((widget, mapIndex) => {
+      const sourceButtons = [...widget.querySelectorAll('.branch button[data-node]')];
+      const branch = widget.querySelector('.branch');
+      if (!branch || !sourceButtons.length) return;
+      const rootLabel = widget.querySelector(':scope > strong')?.textContent.trim() || '';
+      const columns = 2;
+      const rows = Math.ceil(sourceButtons.length / columns);
+      const height = 124 + rows * 86;
+      const markerId = `s005-map-arrow-${mapIndex + 1}`;
+      const svg = makeSvgElement('svg', {
+        viewBox: `0 0 720 ${height}`,
+        class: 'session-map-graph session-map-generated-graph',
+        role: 'group',
+        'aria-label': `${rootLabel}: ${localizedMindMap === 'es' ? 'mapa interactivo' : 'interactive map'}`,
+      });
+      svg.append(
+        makeSvgElement('title', {}, rootLabel),
+        makeSvgElement(
+          'desc',
+          {},
+          localizedMindMap === 'es'
+            ? 'Cada flecha conecta el concepto central con un concepto seleccionable.'
+            : 'Each arrow connects the central concept to a selectable concept.',
+        ),
+      );
+      const defs = makeSvgElement('defs');
+      const marker = makeSvgElement('marker', {
+        id: markerId,
+        viewBox: '0 0 10 10',
+        refX: 8,
+        refY: 5,
+        markerWidth: 6,
+        markerHeight: 6,
+        orient: 'auto-start-reverse',
+      });
+      marker.append(
+        makeSvgElement('path', { d: 'M 0 0 L 10 5 L 0 10 z', class: 'session-map-arrow' }),
+      );
+      defs.append(marker);
+      svg.append(defs);
+      svg.append(
+        makeSvgElement('rect', {
+          x: 252,
+          y: 20,
+          width: 216,
+          height: 52,
+          rx: 12,
+          class: 'session-map-group-node',
+          'data-tone': 'cyan',
+        }),
+        makeSvgElement(
+          'text',
+          { x: 360, y: 52, 'text-anchor': 'middle', class: 'session-map-group-label' },
+          rootLabel,
+        ),
+      );
+      const detailId = ensureMapDetailId(widget, mapDetailPanelFor(widget));
+      sourceButtons.forEach((sourceButton, index) => {
+        const row = Math.floor(index / columns);
+        const column = index % columns;
+        const x = column ? 390 : 30;
+        const y = 126 + row * 86;
+        const tone = mapToneFor(sourceButton.textContent.trim());
+        sourceButton.dataset.tone = tone;
+        const edge = makeSvgElement('path', {
+          d: `M 360 73 C 360 98, ${x + 140} ${y - 26}, ${x + 140} ${y - 5}`,
+          class: 'session-map-edge session-map-edge--directed',
+          'data-tone': tone,
+          'marker-end': `url(#${markerId})`,
+        });
+        const object = makeSvgElement('foreignObject', {
+          x,
+          y,
+          width: 300,
+          height: 64,
+          class: 'session-map-node-object',
+        });
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'session-map-node-button';
+        button.dataset.tone = tone;
+        button.textContent = sourceButton.textContent.trim();
+        if (detailId) button.setAttribute('aria-controls', detailId);
+        button.addEventListener('click', () => sourceButton.click());
+        const sync = () => {
+          const selected = sourceButton.getAttribute('aria-pressed') === 'true';
+          button.setAttribute('aria-pressed', String(selected));
+          edge.classList.toggle('is-active', selected);
+        };
+        sync();
+        new globalThis.MutationObserver(sync).observe(sourceButton, {
+          attributes: true,
+          attributeFilter: ['aria-pressed'],
+        });
+        object.append(button);
+        svg.append(edge, object);
+      });
+      const visual = document.createElement('div');
+      visual.className = 'session-map-visual';
+      visual.setAttribute('role', 'region');
+      visual.setAttribute(
+        'aria-label',
+        localizedMindMap === 'es'
+          ? 'Diagrama interactivo de conceptos'
+          : 'Interactive concept diagram',
+      );
+      visual.tabIndex = 0;
+      visual.append(svg);
+      branch.before(visual);
+      addMindMapLegend(
+        visual,
+        [...new Set(sourceButtons.map((button) => button.dataset.tone))],
+        localizedMindMap === 'es'
+          ? 'Flecha punteada: del concepto central a cada concepto'
+          : 'Dotted arrow: from the central concept to each concept',
+      );
+      widget.dataset.interactiveMap = 'true';
+    });
   const createConceptMapDiagram = (widget, buttons, localized) => {
     const scope = mindMapScopes[widget.dataset.studioScope];
     const terms = Array.isArray(scope?.terms) ? scope.terms : [];
@@ -1123,6 +1778,7 @@
     return { svg, tones: [...new Set(groups.map(([, group]) => group.tone))] };
   };
   session.querySelectorAll('[data-widget="mind-map"]').forEach((widget) => {
+    if (widget.hasAttribute('data-items-widget')) return;
     if (mindMapSvgFor(widget)) return;
     const buttons = mapButtonsFor(widget);
     if (!buttons.length) return;
@@ -1185,6 +1841,7 @@
       : [...svg.querySelectorAll('text')];
     const labelMap = new Map();
     buttons.forEach((button, index) => {
+      button.dataset.mapSourceIndex = String(index);
       const fullLabel = button.textContent.trim();
       const tone = svg.classList.contains('session-map-generated-graph')
         ? button.dataset.tone || mapToneFor(fullLabel)
@@ -1372,11 +2029,11 @@
       object.append(graphButton);
       svg.append(object);
       node.setAttribute('aria-hidden', 'true');
-      node.style.opacity = '0';
+      node.style.display = 'none';
     });
     svg.querySelectorAll('text').forEach((label) => {
       label.setAttribute('aria-hidden', 'true');
-      label.style.opacity = '0';
+      label.style.display = 'none';
     });
     svg.setAttribute('role', 'group');
   };
@@ -1541,6 +2198,7 @@
     );
   };
   session.querySelectorAll('[data-widget="mind-map"]').forEach((widget) => {
+    if (widget.hasAttribute('data-items-widget')) return;
     if (widget.querySelector('#global-map-svg')) {
       enhanceGlobalMindMap(widget, localizedMindMap);
       return;
@@ -1610,10 +2268,146 @@
     if (controls && buttons.length > 3 && !controls.classList.contains('categorized-node-picker'))
       groupCategorizedControls(controls, buttons, localizedMindMap, 'mind-map');
   });
+  // Reposition the existing SVG nodes and authored edges; keep their buttons and selection state.
+  const mobileMapLayout = globalThis.matchMedia('(max-width: 42rem)');
+  session.querySelectorAll('[data-widget="mind-map"] .session-map-graph').forEach((svg) => {
+    if (svg.closest('[data-items-widget]')) return;
+    const nodes = [...svg.querySelectorAll('.session-map-group-node, .session-map-node-object')];
+    if (!nodes.length) return;
+    const saved = new Map();
+    const remember = (element, names) => {
+      if (!saved.has(element)) saved.set(element, new Map());
+      for (const name of names) saved.get(element).set(name, element.getAttribute(name));
+    };
+    remember(svg, ['viewBox']);
+    const points = nodes.map((node) => {
+      remember(node, ['x', 'y', 'width', 'height']);
+      return {
+        x: Number(node.getAttribute('x')),
+        y: Number(node.getAttribute('y')),
+        width: Number(node.getAttribute('width')),
+        height: Number(node.getAttribute('height')),
+      };
+    });
+    const nearest = (point) => {
+      const candidates = points
+        .map((node, index) => ({
+          index,
+          dx: Math.max(node.x - point.x, 0, point.x - node.x - node.width),
+          dy: Math.max(node.y - point.y, 0, point.y - node.y - node.height),
+          distance: Math.hypot(
+            point.x - node.x - node.width / 2,
+            point.y - node.y - node.height / 2,
+          ),
+        }))
+        .filter((node) => node.dx <= 28 && node.dy <= 28)
+        .sort((a, b) => a.distance - b.distance);
+      return candidates[0]?.index;
+    };
+    const edges = [...svg.querySelectorAll('.session-map-edge, line')].map((edge) => {
+      if (edge.closest('defs')) return null;
+      const line = edge.tagName.toLowerCase() === 'line';
+      const start = line
+        ? { x: Number(edge.getAttribute('x1')), y: Number(edge.getAttribute('y1')) }
+        : edge.getPointAtLength(0);
+      const end = line
+        ? { x: Number(edge.getAttribute('x2')), y: Number(edge.getAttribute('y2')) }
+        : edge.getPointAtLength(edge.getTotalLength());
+      const from = nearest(start),
+        to = nearest(end);
+      if (from === undefined || to === undefined || from === to) return null;
+      remember(edge, ['d', 'style']);
+      let path = edge;
+      if (line) {
+        path = makeSvgElement('path');
+        for (const attribute of edge.attributes) {
+          if (!['x1', 'x2', 'y1', 'y2', 'id'].includes(attribute.name))
+            path.setAttribute(attribute.name, attribute.value);
+        }
+        path.classList.add('session-map-edge');
+        path.style.display = 'none';
+        edge.before(path);
+        // Source interactions still update the authored line when a concept is selected.
+        new globalThis.MutationObserver(() => {
+          for (const name of ['stroke-opacity', 'stroke-width']) {
+            const value = edge.getAttribute(name);
+            if (value === null) path.removeAttribute(name);
+            else path.setAttribute(name, value);
+          }
+        }).observe(edge, {
+          attributes: true,
+          attributeFilter: ['stroke-opacity', 'stroke-width'],
+        });
+      }
+      return { edge, path, from, to, line };
+    });
+    if (edges.some((edge) => !edge)) {
+      // Unknown geometry keeps its authored layout; never infer a new relationship.
+      edges.forEach((edge) => {
+        if (edge?.line) edge.path.remove();
+      });
+      return;
+    }
+    const groupLabels = [...svg.querySelectorAll('.session-map-group-label')];
+    groupLabels.forEach((label) => remember(label, ['x', 'y']));
+    const layout = () => {
+      if (!mobileMapLayout.matches) {
+        saved.forEach((attributes, element) =>
+          attributes.forEach((value, name) => {
+            if (value === null) element.removeAttribute(name);
+            else element.setAttribute(name, value);
+          }),
+        );
+        edges.forEach(({ line, path }) => {
+          if (line) path.style.display = 'none';
+        });
+        delete svg.dataset.mobileLayout;
+        return;
+      }
+      let y = 16,
+        groupIndex = 0;
+      const positions = nodes.map((node) => {
+        const isGroup = node.classList.contains('session-map-group-node');
+        const label = isGroup ? groupLabels[groupIndex++] : node.querySelector('button');
+        const height = isGroup
+          ? 48
+          : Math.max(64, Math.ceil((label?.textContent.trim().length || 1) / 24) * 24 + 24);
+        const position = { x: 28, y, width: 264, height };
+        for (const [name, value] of Object.entries(position))
+          node.setAttribute(name, String(value));
+        if (isGroup && label) {
+          label.setAttribute('x', '160');
+          label.setAttribute('y', String(y + 30));
+        }
+        y += height + 40;
+        return position;
+      });
+      edges.forEach(({ edge, path, from, to, line }, index) => {
+        const a = positions[from],
+          b = positions[to];
+        const down = to > from;
+        const adjacent = Math.abs(to - from) === 1;
+        const lane = 8 + (index % 3) * 5;
+        const d = adjacent
+          ? `M 160 ${down ? a.y + a.height + 3 : a.y - 3} V ${down ? b.y - 5 : b.y + b.height + 5}`
+          : `M ${a.x - 2} ${a.y + a.height / 2} H ${lane} V ${b.y + b.height / 2} H ${b.x - 5}`;
+        path.setAttribute('d', d);
+        if (line) {
+          edge.style.display = 'none';
+          path.style.removeProperty('display');
+        }
+      });
+      svg.setAttribute('viewBox', `0 0 320 ${y - 24}`);
+      svg.dataset.mobileLayout = 'vertical';
+    };
+    mobileMapLayout.addEventListener('change', layout);
+    layout();
+  });
+
   session.querySelectorAll('[data-widget="architecture-explorer"]').forEach((explorer) => {
     const controls = [
       ...explorer.querySelectorAll(
-        '.node-grid:not(.session-interactive-map) > button, #global-architecture-buttons > button, .node-grid.session-interactive-map .session-map-selector button',
+        '.node-grid:not(.session-interactive-map) > button, #global-architecture-buttons > button, .node-grid.session-interactive-map .session-map-selector button, .branch.mind-map-controls button[data-node]',
       ),
     ];
     controls.forEach((button) => {
@@ -1630,7 +2424,8 @@
     const localized = document.documentElement.lang.startsWith('en') ? 'en' : 'es';
     const controlsByContainer = new Map();
     controls.forEach((button) => {
-      const container = button.closest('.session-map-selector') || button.parentElement;
+      const container =
+        button.closest('.session-map-selector, .mind-map-controls') || button.parentElement;
       if (!controlsByContainer.has(container)) controlsByContainer.set(container, []);
       controlsByContainer.get(container).push(button);
     });
@@ -1676,17 +2471,45 @@
     if (legend && panel) panel.before(legend);
   });
 
+  const siteHeader = document.querySelector('.site-header');
+  if (siteHeader) {
+    const syncMatrixStickyOffset = () => {
+      document.documentElement.style.setProperty(
+        '--session-matrix-sticky-top',
+        `${Math.ceil(siteHeader.getBoundingClientRect().height) + 8}px`,
+      );
+    };
+    syncMatrixStickyOffset();
+    if (globalThis.ResizeObserver) {
+      new globalThis.ResizeObserver(syncMatrixStickyOffset).observe(siteHeader);
+    } else {
+      globalThis.addEventListener('resize', syncMatrixStickyOffset);
+    }
+  }
+
   session.querySelectorAll('[data-widget="decision-matrix"]').forEach((matrix) => {
     matrix.classList.add('session-decision-matrix');
     const localized = document.documentElement.lang.startsWith('en') ? 'en' : 'es';
     const matrixPrefix =
       matrix.id ||
       `decision-matrix-${[...session.querySelectorAll('[data-widget="decision-matrix"]')].indexOf(matrix) + 1}`;
-    matrix.querySelectorAll('.range-control, fieldset, .matrix-controls').forEach((group) => {
+    matrix.querySelectorAll('fieldset, .matrix-controls').forEach((group) => {
       group.classList.add('decision-matrix-controls');
     });
     matrix.querySelectorAll('[id$="-matrix-controls"]').forEach((group) => {
       group.classList.add('decision-matrix-controls');
+    });
+    matrix.querySelectorAll(':scope > .range-control').forEach((control) => {
+      if (control.parentElement !== matrix) return;
+      const group = document.createElement('div');
+      group.className = 'decision-matrix-controls';
+      control.before(group);
+      let sibling = control;
+      while (sibling?.matches('.range-control')) {
+        const next = sibling.nextElementSibling;
+        group.append(sibling);
+        sibling = next;
+      }
     });
     matrix.querySelectorAll('table').forEach((table) => {
       table.classList.add('decision-matrix-table');
@@ -1763,13 +2586,60 @@
     });
     const firstControls = matrix.querySelector('.decision-matrix-controls');
     const primaryResult = liveResults[0];
-    if (
-      firstControls &&
-      primaryResult &&
-      firstControls.compareDocumentPosition(primaryResult) & 4
-    ) {
-      primaryResult.classList.add('decision-matrix-live-summary');
-      firstControls.before(primaryResult);
+    if (firstControls && primaryResult) {
+      const summary = document.createElement('div');
+      summary.className = 'decision-matrix-live-summary';
+      const heading = document.createElement('span');
+      heading.className = 'decision-matrix-summary-label';
+      heading.textContent = localized === 'es' ? 'Resultado actual' : 'Current result';
+      const value = document.createElement('span');
+      value.className = 'decision-matrix-summary-value';
+      const scoreValue = document.createElement('span');
+      scoreValue.className = 'decision-matrix-summary-score';
+      summary.append(heading, value, scoreValue);
+      firstControls.before(summary);
+
+      const updateSummary = () => {
+        const tieText = liveResults
+          .flatMap((result) => [
+            ...result.querySelectorAll(':scope > p'),
+            ...(result.matches('p') || !result.querySelector('p') ? [result] : []),
+          ])
+          .map((node) => node.textContent?.trim() || '')
+          .find((candidate) => /^(?:empate|empatad[oa]s?|tie|tied)\b/i.test(candidate));
+        const sourceResult =
+          liveResults.find((result) => result.textContent?.trim()) || primaryResult;
+        const leadingText =
+          tieText ||
+          sourceResult.querySelector(':scope > div > strong')?.textContent?.trim() ||
+          sourceResult.querySelector(':scope > div > p')?.textContent?.trim() ||
+          sourceResult.querySelector(':scope > p, :scope > strong')?.textContent?.trim() ||
+          sourceResult.textContent?.trim() ||
+          '';
+        const score = leadingText.match(/^.*?(\d+(?:[.,]\d+)?\s*\/\s*\d+(?:[.,]\d+)?\b)/);
+        const sentence = leadingText.match(/^.*?(?:[.!?](?=\s|$)|$)/);
+        value.textContent = score
+          ? leadingText.slice(0, score[0].length - score[1].length).replace(/[\s:(]+$/, '')
+          : sentence?.[0] || leadingText;
+        scoreValue.textContent = score?.[1] || '';
+        scoreValue.hidden = !scoreValue.textContent;
+        summary.hidden = !value.textContent && !scoreValue.textContent;
+      };
+      updateSummary();
+      const resultObserver = new globalThis.MutationObserver(updateSummary);
+      liveResults.forEach((result) => {
+        resultObserver.observe(result, { childList: true, characterData: true, subtree: true });
+      });
+
+      const mobile = globalThis.matchMedia('(max-width: 42rem)');
+      const syncAnnouncements = () => {
+        summary.setAttribute('aria-live', mobile.matches ? 'polite' : 'off');
+        liveResults.forEach((result) => {
+          result.setAttribute('aria-live', mobile.matches ? 'off' : 'polite');
+        });
+      };
+      syncAnnouncements();
+      mobile.addEventListener('change', syncAnnouncements);
     }
 
     const manualProgressValues = new Map();
@@ -1777,6 +2647,10 @@
       matrix
         .querySelectorAll('.decision-matrix-result progress:not([data-manual-editor])')
         .forEach((progress, index) => {
+          if (progress.closest('.decision-matrix-progress-control')) {
+            progress.dataset.manualEditor = 'true';
+            return;
+          }
           progress.dataset.manualEditor = 'true';
           const key = progress.id || progress.getAttribute('aria-label') || `score-${index}`;
           if (manualProgressValues.has(key)) progress.value = manualProgressValues.get(key);
@@ -1842,7 +2716,7 @@
         });
     };
     matrix.addEventListener('input', (event) => {
-      if (event.target?.matches?.('input[type="range"], .decision-matrix-number-input')) {
+      if (event.target?.matches?.('input') && event.target.closest?.('.decision-matrix-controls')) {
         manualProgressValues.clear();
       }
     });
@@ -1995,7 +2869,7 @@
         '.flashcard-count, [id$="-card-count"], [id$="-card-counter"]',
       );
       counter?.classList.add('session-flashcard-count');
-      const originalRow = previous.closest('p');
+      const originalRow = previous.parentElement;
       const controls = document.createElement('div');
       controls.className = 'session-flashcard-controls';
       face.before(controls);
@@ -2344,6 +3218,7 @@
     }
   }
 
+  const mobileProfessionalAreas = globalThis.matchMedia('(max-width: 59.999rem)');
   session.querySelectorAll('[data-professional-area-tabs]').forEach((group) => {
     const tablist = group.querySelector('[role="tablist"]');
     const tabs = [...group.querySelectorAll('[role="tab"]')];
@@ -2352,16 +3227,40 @@
     );
     if (!tablist || tabs.length !== 3 || panels.some((panel) => !panel)) return;
 
-    group.dataset.enhanced = 'true';
-    tablist.hidden = false;
+    let selectedIndex = 0;
     const activate = (selected, moveFocus = false) => {
+      selectedIndex = selected;
       tabs.forEach((tab, index) => {
         const active = index === selected;
         tab.setAttribute('aria-selected', String(active));
         tab.tabIndex = active ? 0 : -1;
-        panels[index].hidden = !active;
+        panels[index].hidden = !mobileProfessionalAreas.matches && !active;
       });
       if (moveFocus) tabs[selected].focus();
+    };
+    const syncLayout = () => {
+      const mobile = mobileProfessionalAreas.matches;
+      const focusedTab = tabs.indexOf(document.activeElement);
+      const focusedPanel = panels.findIndex((panel) => panel.contains(document.activeElement));
+      // Keep focused content visible when returning to desktop tabs.
+      if (!mobile && focusedPanel >= 0) selectedIndex = focusedPanel;
+      group.dataset.enhanced = String(!mobile);
+      tablist.hidden = mobile;
+      panels.forEach((panel, index) => {
+        if (mobile) {
+          panel.removeAttribute('role');
+          panel.removeAttribute('aria-labelledby');
+          panel.tabIndex = -1;
+        } else {
+          panel.setAttribute('role', 'tabpanel');
+          panel.setAttribute('aria-labelledby', tabs[index].id);
+          panel.tabIndex = 0;
+        }
+      });
+      activate(selectedIndex);
+      if (mobile && focusedTab >= 0) {
+        panels[focusedTab].focus({ preventScroll: true });
+      }
     };
     tabs.forEach((tab, index) => {
       tab.addEventListener('click', () => activate(index));
@@ -2378,7 +3277,8 @@
       event.preventDefault();
       activate(next, true);
     });
-    activate(0);
+    mobileProfessionalAreas.addEventListener('change', syncLayout);
+    syncLayout();
   });
 
   session.querySelectorAll('[data-flashcards]').forEach((deck) => {
