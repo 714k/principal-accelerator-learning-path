@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { basePath } from '../tooling/render.ts';
 
 test('generated bilingual chapters load the emitted explorer module', () => {
@@ -16,75 +16,41 @@ test('generated bilingual chapters load the emitted explorer module', () => {
   }
 });
 
-test('session routes load the shared semantic UI assets and PA-S001 landmarks are linked', () => {
+test('session routes load shared UI assets and PA-S001 uses the supplied landmarks', () => {
   const base = basePath(process.env.BASE_PATH);
   for (const asset of ['session-ui.css', 'session-ui.js']) {
-    const source = readFileSync(`site/shared/assets/${asset}`);
-    assert.deepEqual(readFileSync(`dist/assets/${asset}`), source);
+    assert.deepEqual(
+      readFileSync(`dist/assets/${asset}`),
+      readFileSync(`site/shared/assets/${asset}`),
+    );
   }
   for (const lang of ['es', 'en']) {
-    for (const session of ['PA-S001', 'PA-S002']) {
+    for (const session of ['PA-S001', 'PA-S002', 'PA-S005']) {
       const html = readFileSync(`dist/${lang}/sessions/${session}/index.html`, 'utf8');
       assert.ok(html.includes(`<link rel="stylesheet" href="${base}assets/session-ui.css">`));
       assert.ok(html.includes(`<script defer src="${base}assets/session-ui.js"></script>`));
       assert.match(html, /<a class="skip" href="#main-content">/);
       assert.match(html, /<main id="main-content">/);
     }
-    const paS001 = readFileSync(`dist/${lang}/sessions/PA-S001/index.html`, 'utf8');
-    assert.match(
-      paS001,
-      /<nav aria-labelledby="toc-heading"><h2 class="sr-only" id="toc-heading">/,
-    );
-    assert.match(paS001, /<section[^>]*id="subtopic-7"[\s\S]*?aria-labelledby="subtopic-7-title"/);
-    const diagramFigures = [
-      ...paS001.matchAll(/<figure\b[^>]*data-diagram[^>]*>[\s\S]*?<\/figure>/g),
-    ].map((match) => match[0]);
-    assert.equal(diagramFigures.length, 12);
-    for (const figure of diagramFigures)
-      assert.match(figure, /<details>\s*<summary>[^<]*Mermaid[^<]*<\/summary>/i);
-    const navLabels =
-      lang === 'es'
-        ? ['Navegación del programa', 'Navegación del programa móvil']
-        : ['Program navigation', 'Mobile program navigation'];
-    for (const label of navLabels) assert.ok(paS001.includes(`aria-label="${label}"`));
-    assert.equal(
-      (paS001.match(/<form\b/g) ?? []).length,
-      (paS001.match(/<button\b[^>]*type="submit"/g) ?? []).length,
-    );
-    assert.match(
-      paS001,
-      /<label for="s001-range-impact">(?:Impact|Impacto)<\/label\s*>[\s\S]*?<input[^>]*id="s001-range-impact"[^>]*\/?><output for="s001-range-impact">4<\/output>/,
-    );
+    const html = readFileSync(`dist/${lang}/sessions/PA-S001/index.html`, 'utf8');
+    assert.match(html, /<nav aria-labelledby="toc-heading">/);
+    assert.match(html, /id="subtopic-6"/);
+    assert.equal((html.match(/data-widget="/g) ?? []).length, 28);
+    assert.equal((html.match(/data-concept=""/g) ?? []).length, 53);
+    assert.equal((html.match(/<svg\b/g) ?? []).length >= 10, true);
+    assert.match(html, new RegExp(`${base}${lang}/sessions/PA-S001/#global-studio`));
+    assert.match(html, new RegExp(`${base}${lang}/sessions/PA-S001/#work-resources`));
   }
 });
 
-test('PA-S001 horizontal Mermaid flows render a vertical mobile variant from their source', () => {
-  const base = basePath(process.env.BASE_PATH);
+test('PA-S001 keeps its authored vertical diagrams in both languages', () => {
   for (const lang of ['es', 'en']) {
     const source = readFileSync(`site/content/canonical/PA-S001-session-${lang}.html`, 'utf8');
     const html = readFileSync(`dist/${lang}/sessions/PA-S001/index.html`, 'utf8');
-    const inlineFlows = [
-      ...source.matchAll(/<figure\b[^>]*data-diagram="([^"]+)"[^>]*>([\s\S]*?)<\/figure>/gi),
-    ].filter(([, , figure]) =>
-      /<code\b[^>]*>\s*(?:(?:flowchart|graph)\s+(?:LR|RL)\b|sequenceDiagram\b)/i.test(figure),
-    );
-    assert.ok(inlineFlows.length > 0, `${lang}: expected inline horizontal Mermaid flows`);
-    for (const [, id] of inlineFlows) {
-      const asset = `dist/${lang}/shared/diagrams/inline/${id}.mobile.svg`;
-      assert.ok(existsSync(asset), `${lang}/${id}: missing generated mobile SVG`);
-      assert.match(
-        html,
-        new RegExp(
-          `<img class="diagram-mobile" src="${base}${lang}/shared/diagrams/inline/${id}\\.mobile\\.svg"`,
-        ),
-        `${lang}/${id}: mobile SVG is not selected by the session markup`,
-      );
-      assert.match(
-        html,
-        new RegExp(`<svg[^>]*class="diagram-desktop"`),
-        `${lang}/${id}: desktop SVG should remain available`,
-      );
-    }
+    assert.equal((source.match(/<svg\b/g) ?? []).length, 10);
+    assert.equal((html.match(/<svg\b/g) ?? []).length >= 10, true);
+    assert.match(html, /<figure[^>]*data-diagram/);
+    assert.doesNotMatch(source, /<code[^>]*>\s*(?:flowchart|graph)\s+(?:LR|RL)\b/);
   }
 });
 

@@ -14,8 +14,8 @@ Encabezado obligatorio: un H1 técnico, claro y específico, sin prefijo ID ni t
 
 1. **Estructura de la sesión**: lista numerada completa, nombres concretos de los subtemas anidados bajo Tema principal (7.1, 7.2...); no contar cada subtema como sección global. La lista anticipa las secciones futuras sin desarrollarlas.
 2. **Tiempo estimado de aprendizaje**: inmediatamente después de la estructura; tabla sencilla de dos columnas Actividad y Tiempo, filas teoría, Studio, fuentes, ejercicios, implementación, documentación y validación según alcance, y fila Total. Unidades claras y suma comprobada. Nota breve fuera de la tabla con supuestos y carácter estimado. No reducir alcance artificialmente.
-3. **Síntesis en 30 segundos**: exactamente tres ideas sustantivas.
-4. **Objetivo**: conocimiento, problemas, decisiones, competencias y resultados esperados evaluables.
+3. **Objetivo**: conocimiento, problemas, decisiones, competencias y resultados esperados evaluables.
+4. **Síntesis en 30 segundos**: exactamente tres ideas sustantivas.
 5. **Vista previa del aprendizaje**: recorrido vertical Staff → Principal, Frontend Platform Architecture (FPA) y AI Product Engineering (AIPE), por dominio pertinente; indicar N/A justificado, no rellenar artificialmente.
 6. **Conceptos**: inventario global y correspondencia temática por área, en formato literal `Concepto: Es un/una...` según el género gramatical, seguido de párrafo `Ejemplo:` propio y significativo. Definir qué es en el dominio de la sesión, no solo para qué sirve. Nunca tablas, carruseles, grids horizontales, comillas angulares ni códigos visibles. No listar vocabulario sin definición/ejemplo. La elaboración local posterior no se sustituye por esta introducción.
 
@@ -25,8 +25,8 @@ Título y descripción de capacidad fuera de numeración, leyenda de fase una ve
 
 1. Estructura de la sesión
 2. Tiempo estimado de aprendizaje
-3. Síntesis en 30 segundos
-4. Objetivo
+3. Objetivo
+4. Síntesis en 30 segundos
 5. Vista previa del aprendizaje
 6. Conceptos
 7. Tema principal: título específico
@@ -50,7 +50,9 @@ En 7 desarrollar primero el capítulo del Tema principal como unidad didáctica;
 
 ## Contrato de cada capítulo
 
-Tema principal y **cada** Subtema: título, síntesis local de tres ideas, objetivo, `Conceptos del tema principal` o `Conceptos del subtema N` **al comienzo del capítulo y antes de usar sus términos**, conceptos separados por dominio con definición `Es un/una...` y ejemplo propio, desarrollo profundo según 22, al menos un diagrama técnico propio junto al mecanismo (Mermaid fuente → SVG accesible), ejemplos concretos y código/contratos pertinentes, ejemplo resuelto, fallos y casos límite, alternativas y trade-offs, implicaciones de producción y verificaciones, ejercicios con soluciones razonadas, tarjetas individuales con respuestas, Studio local 5/3 según 17, recursos específicos con URLs verificadas y `Comprueba lo aprendido` con respuestas. El título «Límites y recuperación», por ejemplo, exige explicar enseguida qué son un límite y una recuperación en el mecanismo tratado; después del primer ejemplo se profundiza. Conducir a una persona principiante desde situación, actores y datos hasta pasos, resultado y verificación, sin saltos de contexto. No rellenar mecánicamente encabezados ni reducir profundidad para caber en un turno. Puede intercalar visuales en el desarrollo. Si necesita partes, conservarlas progresivamente en el mismo HTML, registrar qué falta y continuar a solicitud.
+Por corrección expresa del estudiante (2026-11-29), cada objetivo precede siempre a su síntesis o resumen de 30 segundos, en la introducción y en todos los bloques de la sesión. Conservar los textos y anclas; reflejar el orden en el HTML y en el índice, en ambos idiomas y todos los tamaños de pantalla.
+
+Tema principal y **cada** Subtema: título, objetivo, síntesis local de tres ideas, `Conceptos del tema principal` o `Conceptos del subtema N` **al comienzo del capítulo y antes de usar sus términos**, conceptos separados por dominio con definición `Es un/una...` y ejemplo propio, desarrollo profundo según 22, al menos un diagrama técnico propio junto al mecanismo (Mermaid fuente → SVG accesible), ejemplos concretos y código/contratos pertinentes, ejemplo resuelto, fallos y casos límite, alternativas y trade-offs, implicaciones de producción y verificaciones, ejercicios con soluciones razonadas, tarjetas individuales con respuestas, Studio local 5/3 según 17, recursos específicos con URLs verificadas y `Comprueba lo aprendido` con respuestas. El título «Límites y recuperación», por ejemplo, exige explicar enseguida qué son un límite y una recuperación en el mecanismo tratado; después del primer ejemplo se profundiza. Conducir a una persona principiante desde situación, actores y datos hasta pasos, resultado y verificación, sin saltos de contexto. No rellenar mecánicamente encabezados ni reducir profundidad para caber en un turno. Puede intercalar visuales en el desarrollo. Si necesita partes, conservarlas progresivamente en el mismo HTML, registrar qué falta y continuar a solicitud.
 
 ## Secciones integradoras
 

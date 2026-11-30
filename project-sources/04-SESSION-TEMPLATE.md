@@ -25,7 +25,7 @@ Inmediatamente después del H1 escribir el párrafo de capacidad adquirida (Sour
 
 ## Esqueleto del documento español final
 
-Orden único: 1 Estructura; 2 Tiempo estimado; 3 Síntesis; 4 Objetivo; 5 Vista previa; 6 Conceptos; 7 Tema principal (7.1…7.N Subtemas anidados); 8 Integración entre áreas; 9 Teoría → Práctica; 10 Ejemplo del mundo real; 11 Ejemplo listo para producción; 12 Studio global; 13 Ejercicios; 14 Fuentes; 15 Recursos de trabajo; 16 Entregables; 17 Checklist; 18 Criterios de éxito; 19 Puente. Source 18 define los encabezados y contenido exactos.
+Orden único: 1 Estructura; 2 Tiempo estimado; 3 Objetivo; 4 Síntesis; 5 Vista previa; 6 Conceptos; 7 Tema principal (7.1…7.N Subtemas anidados); 8 Integración entre áreas; 9 Teoría → Práctica; 10 Ejemplo del mundo real; 11 Ejemplo listo para producción; 12 Studio global; 13 Ejercicios; 14 Fuentes; 15 Recursos de trabajo; 16 Entregables; 17 Checklist; 18 Criterios de éxito; 19 Puente. Source 18 define los encabezados y contenido exactos.
 
 Leer Source 18 para cada sección; aplicar Source 22 a cada capítulo, Source 19 al HTML y Source 21 a entregables.
 
@@ -51,9 +51,9 @@ Leer Source 18 para cada sección; aplicar Source 22 a cada capítulo, Source 19
 Conservar el orden de secciones de la sesión. Dentro de **cada** capítulo desarrollado, usar este contrato, sin reemplazar el aprendizaje profundo por una rejilla de tarjetas:
 
 1. Título natural `Tema principal: ...` o `Subtema N: ...` (H2/H3 según jerarquía, nunca H1 adicional).
-2. `Síntesis en 30 segundos`: **tres ideas propias de ese capítulo**, no las tres de la sesión repetidas.
-3. Objetivo propio del capítulo y conocimientos necesarios, solo cuando aporten.
-4. `Conceptos del tema principal` o `Conceptos del subtema N` **antes de desarrollar el mecanismo**: cada término que el título o los primeros pasos necesiten aparece como `Nombre: Es un/una...`, más **ejemplo propio inequívoco** que muestra ese concepto en un sistema de software concreto; diferenciarlos entre Staff→Principal, FPA y AIPE cuando sean pertinentes sin mezclarlos en una lista horizontal. Si el capítulo trata «Límites y recuperación», explicar allí mismo qué límite y qué recuperación se estudian. Profundizar después de la primera explicación guiada.
+2. Objetivo propio del capítulo y conocimientos necesarios, solo cuando aporten.
+3. `Síntesis en 30 segundos`: **tres ideas propias de ese capítulo**, no las tres de la sesión repetidas.
+4. `Conceptos del tema principal` o `Conceptos del subtema N` **antes de desarrollar el mecanismo**: cada término que el título o los primeros pasos necesiten aparece como `Nombre: Es un/una...`, más **ejemplo propio inequívoco** que muestra ese concepto en un sistema de software externo y concreto; diferenciarlos entre Staff→Principal, FPA y AIPE cuando sean pertinentes sin mezclarlos en una lista horizontal. Si el capítulo trata «Límites y recuperación», explicar allí mismo qué límite y qué recuperación se estudian. Profundizar después de la primera explicación guiada.
 5. Teoría desarrollada: componentes, entradas, estados, contratos, mecanismos, respuestas y excepciones, alternativas y trade-offs, con explicaciones secuenciales y código cuando corresponda.
 6. **Al menos un diagrama propio, técnico, explicado y situado junto al mecanismo de ese capítulo**, escrito en Mermaid fuente y publicado como SVG responsive accesible; diagramas adicionales para mecanismos complejos. No sustituirlo con el mapa general.
 7. Ejemplo resuelto en un dominio externo, consecuencias de producción y verificación.

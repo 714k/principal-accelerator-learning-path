@@ -1,0 +1,55 @@
+import { placeTocFabsAtSectionEnds, shell } from './render.ts';
+
+type Lang = 'es' | 'en';
+
+export function assertS005HtmlPair(spanish: string, english: string): void {
+  const signature = (source: string) => ({
+    sections: [...source.matchAll(/<section\b[^>]*\bid="([^"]+)"/g)].map((match) => match[1]),
+    widgets: [...source.matchAll(/\bdata-widget="([^"]+)"/g)].map((match) => match[1]),
+    concepts: [...source.matchAll(/\bdata-concept(?:\s|=|>)/g)].length,
+    tables: [...source.matchAll(/<table\b/g)].length,
+    diagrams: [...source.matchAll(/<svg\b/g)].length,
+    code: [...source.matchAll(/<pre\b/g)].length,
+    study: [...source.matchAll(/data-study-id="([^"]+)"/g)].map((match) => match[1]),
+  });
+  const es = signature(spanish);
+  const en = signature(english);
+  if (JSON.stringify(es) !== JSON.stringify(en))
+    throw new Error(
+      `PA-S005 ES/EN structure mismatch: ${JSON.stringify(es)} vs ${JSON.stringify(en)}`,
+    );
+  if (es.sections.length < 20 || es.widgets.length < 20 || es.concepts < 50 || es.study.length < 12)
+    throw new Error('PA-S005 normalized session source is incomplete');
+  for (const source of [spanish, english]) {
+    if (/<script\b(?![^>]*type="application\/json")/i.test(source))
+      throw new Error('PA-S005 source contains executable inline JavaScript');
+    if (/<style\b/i.test(source)) throw new Error('PA-S005 source contains inline CSS');
+  }
+}
+
+export function renderS005Html(source: string, lang: Lang, base: string): string {
+  const es = lang === 'es';
+  const title = source.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1];
+  const lead = source.match(/<h1\b[^>]*>[\s\S]*?<\/h1>\s*<p class="lead">([\s\S]*?)<\/p>/i)?.[1];
+  const phase = source.match(/<article>\s*<p class="eyebrow">([\s\S]*?)<\/p>/i)?.[1];
+  const toc = source.match(/<nav id="table-of-contents"[\s\S]*?<\/nav>/i)?.[0];
+  if (!title || !lead || !phase || !toc) throw new Error(`Incomplete PA-S005 ${lang} source`);
+  const tocBody = toc.replace(/<h2 id="toc-heading">[\s\S]*?<\/h2>/i, '');
+  const tocDetails = `<details class="toc" id="table-of-contents"><summary>${es ? 'Tabla de contenido' : 'Table of contents'}</summary><nav aria-labelledby="toc-heading"><h2 class="sr-only" id="toc-heading">${es ? 'Contenido' : 'Contents'}</h2>${tocBody.replace(/^<nav[^>]*>|<\/nav>$/g, '')}</nav></details>`;
+  const article = source
+    .replace(
+      /<article>\s*<p class="eyebrow">[\s\S]*?<\/p>\s*<h1\b[^>]*>[\s\S]*?<\/h1>\s*<p class="lead">[\s\S]*?<\/p>/i,
+      '<article class="canonical-theory session-source">',
+    )
+    .replace(toc, '')
+    .replace(/<\/article>\s*$/, '</article>');
+  const breadcrumb = `<nav class="breadcrumb" aria-label="Breadcrumb"><a href="${base}${lang}/">Dashboard</a><span aria-hidden="true">/</span><a href="${base}${lang}/sessions/">${es ? 'Sesiones' : 'Sessions'}</a><span aria-hidden="true">/</span><span>PA-S005</span></nav>`;
+  const intro = `<div class="page-intro"><p class="eyebrow">${phase}</p><h1>${title}</h1><p class="lead">${lead}</p></div>`;
+  return shell(
+    lang,
+    title.replace(/<[^>]+>/g, ''),
+    `${breadcrumb}${intro}<div class="layout">${tocDetails}${placeTocFabsAtSectionEnds(article, lang)}</div>`,
+    base,
+    `${es ? 'en' : 'es'}/sessions/PA-S005/`,
+  );
+}

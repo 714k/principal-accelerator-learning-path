@@ -2,4 +2,6 @@ node_modules/
 # dist/
 coverage/
 session-inputs/PA-S002-ES.html
+session-inputs/PA-S001-ES.html
+session-inputs/PA-S005-ES.html
 # site/shared/diagrams/**/*.svg

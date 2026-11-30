@@ -199,7 +199,7 @@ function normalizeSessionSource(source: string, lang: 'es' | 'en'): string {
     .replace(/<script\b(?![^>]*\btype="application\/json")[^>]*>[\s\S]*?<\/script>/gi, '')
     .replace(/<nav id="structure"\b[^>]*>/i, '<nav id="structure" data-legacy-toc>');
   content = normalizeToc(content, lang);
-  content = content.replace(/<p class="state"([^>]*)>/i, '<p class="notice"$1>');
+  content = content.replace(/<p class="state"[^>]*>[\s\S]*?<\/p>/gi, '');
 
   for (const id of introIds) {
     const escaped = id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

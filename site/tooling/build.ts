@@ -11,7 +11,7 @@ import {
 import { resolve, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { loadPage, assertPair, assertSessionHtmlPair } from './content.ts';
+import { loadPage, assertPair } from './content.ts';
 import {
   copyDiagrams,
   diagramMetadata,
@@ -22,9 +22,10 @@ import { basePath, renderPage, home, sessionsIndex, projectsIndex } from './rend
 import { searchIndex } from './search.ts';
 import { renderPortfolio } from '../../apps/portfolio/src/portfolio.ts';
 import { renderS002Html, assertS002HtmlPair } from './pa-s002-html.ts';
+import { renderS001Html, assertS001HtmlPair } from './pa-s001-html.ts';
 import { renderS003 } from './pa-s003.ts';
 import { renderS004 } from './pa-s004.ts';
-import { renderS005 } from './pa-s005.ts';
+import { renderS005Html, assertS005HtmlPair } from './pa-s005-html.ts';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const output = resolve(root, 'dist');
 const base = basePath(process.env.BASE_PATH);
@@ -42,7 +43,7 @@ const sourceSession = {
   es: readFileSync(resolve(root, 'site/content/canonical/PA-S001-session-es.html'), 'utf8'),
   en: readFileSync(resolve(root, 'site/content/canonical/PA-S001-session-en.html'), 'utf8'),
 };
-assertSessionHtmlPair(sourceSession.es, sourceSession.en);
+assertS001HtmlPair(sourceSession.es, sourceSession.en);
 const s002Html = {
   es: readFileSync(resolve(root, 'site/content/canonical/PA-S002-session-es.html'), 'utf8'),
   en: readFileSync(resolve(root, 'site/content/canonical/PA-S002-session-en.html'), 'utf8'),
@@ -56,10 +57,11 @@ const s004 = {
   en: readFileSync(resolve(root, 'site/content/canonical/PA-S004-theory-en.md'), 'utf8'),
 };
 const s005 = {
-  es: readFileSync(resolve(root, 'site/content/canonical/PA-S005-theory-es.md'), 'utf8'),
-  en: readFileSync(resolve(root, 'site/content/canonical/PA-S005-theory-en.md'), 'utf8'),
+  es: readFileSync(resolve(root, 'site/content/canonical/PA-S005-session-es.html'), 'utf8'),
+  en: readFileSync(resolve(root, 'site/content/canonical/PA-S005-session-en.html'), 'utf8'),
 };
 assertS002HtmlPair(s002Html.es, s002Html.en);
+assertS005HtmlPair(s005.es, s005.en);
 const pages = pairs.flatMap((pair) => [pair.es, pair.en]);
 const progress = readFileSync(resolve(root, 'project-sources/07-PROGRESS.md'), 'utf8');
 const status = progress.match(
@@ -169,13 +171,14 @@ try {
     emit(`${lang}/sessions/PA-S002/index.html`, renderS002Html(s002Html[lang], lang, base));
     emit(`${lang}/sessions/PA-S003/index.html`, renderS003(s003[lang], lang, base));
     emit(`${lang}/sessions/PA-S004/index.html`, renderS004(s004[lang], lang, base));
-    emit(`${lang}/sessions/PA-S005/index.html`, renderS005(s005[lang], lang, base));
+    emit(`${lang}/sessions/PA-S005/index.html`, renderS005Html(s005[lang], lang, base));
     emit(`${lang}/projects/index.html`, projectsIndex(lang, base));
     for (const p of pairs) {
-      const sessionHtml = p.route === 'sessions/PA-S001' ? sourceSession[lang] : undefined;
       emit(
         `${lang}/${p.route}/index.html`,
-        renderPage(p[lang], base, p.route, undefined, sessionHtml, inlineMobileDiagrams.assets),
+        p.route === 'sessions/PA-S001'
+          ? renderS001Html(sourceSession[lang], lang, base)
+          : renderPage(p[lang], base, p.route, undefined, undefined, inlineMobileDiagrams.assets),
       );
     }
   }

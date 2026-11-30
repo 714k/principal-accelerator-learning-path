@@ -57,7 +57,7 @@ export function searchIndex(
   const root = `${base}${lang}/`;
   const dashboard = es
     ? [
-        ['roadmap', 'Sesiones disponibles', 'Roadmap y estado editorial de PA-S001'],
+        ['roadmap', 'Sesiones disponibles', 'Roadmap y sesiones disponibles'],
         [
           'study',
           'Actividad marcada',
@@ -76,7 +76,7 @@ export function searchIndex(
         ['activity', 'Actividad y siguiente trabajo', 'Actividad registrada y trabajo siguiente'],
       ]
     : [
-        ['roadmap', 'Available sessions', 'Roadmap and PA-S001 editorial status'],
+        ['roadmap', 'Available sessions', 'Roadmap and available sessions'],
         [
           'study',
           'Marked study activity',
@@ -142,8 +142,8 @@ export function searchIndex(
       context: es ? 'Sesión' : 'Session',
       href: `${root}sessions/PA-S005/`,
       text: es
-        ? 'Arquitectura de contenido ES/EN, i18n, locale, fallback, rutas, paridad y accesibilidad'
-        : 'ES/EN content architecture, i18n, locale, fallback, routes, parity, and accessibility',
+        ? 'Arquitectura de contenido bilingüe, internacionalización, locales, rutas, fallback y accesibilidad'
+        : 'Bilingual content architecture, internationalization, locales, routes, fallback, and accessibility',
     },
   ];
   for (const { route, page } of pages) {
