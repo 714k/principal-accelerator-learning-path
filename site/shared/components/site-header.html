@@ -1,0 +1,30 @@
+<header class="site-header">
+  <button
+    class="site-nav-toggle"
+    type="button"
+    aria-controls="site-navigation"
+    aria-expanded="false"
+    aria-label="{{openLabel}}"
+    title="{{openLabel}}"
+    data-sidebar-toggle
+    hidden
+  >
+    {{menuIcon}}
+  </button>
+  <a class="brand" href="{{homeHref}}">Principal Accelerator Learning Path</a>
+  <div class="header-context">
+    {{breadcrumb}}
+    <nav class="header-actions" aria-label="{{actionsLabel}}">
+      <a lang="{{otherLang}}" hreflang="{{otherLang}}" href="{{otherHref}}">{{otherLang}}</a>
+      <button
+        class="theme-toggle"
+        type="button"
+        aria-label="Light/Dark"
+        aria-pressed="false"
+        data-theme-toggle
+      >
+        {{themeIcons}}
+      </button>
+    </nav>
+  </div>
+</header>

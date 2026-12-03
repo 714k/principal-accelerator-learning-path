@@ -1,0 +1,1428 @@
+{
+  "version": 2,
+  "goldenMaster": [
+    "site/content/canonical/PA-S004-session-es.html",
+    "site/content/canonical/PA-S004-session-en.html"
+  ],
+  "contracts": [
+    "contracts/01-html-semantic-contract.md",
+    "contracts/02-ui-normalization-contract.md"
+  ],
+  "excludedPending": [
+    "G1 Secciones",
+    "G3 Citas en línea",
+    "G4 Ejercicio",
+    "G4 Entregables de la sesión",
+    "G4 Puente a la siguiente sesión"
+  ],
+  "components": {
+    "ui-estimated-time": {
+      "template": "estimated-time.html",
+      "contractRows": ["Intro Tiempo estimado de aprendizaje"],
+      "requiredAttributes": ["title", "regionLabel", "activityHeader", "timeHeader"],
+      "slots": ["bodyRows", "description"],
+      "source": [
+        "site/content/canonical/PA-S004-session-es.html",
+        "site/content/canonical/PA-S004-session-en.html"
+      ]
+    },
+    "ui-objective-panel": {
+      "template": "objective-panel.html",
+      "contractRows": ["Intro Objetivo", "G3 Objetivo"],
+      "requiredAttributes": ["title"],
+      "slots": ["content"],
+      "source": [
+        "site/content/canonical/PA-S004-session-es.html",
+        "site/content/canonical/PA-S004-session-en.html"
+      ]
+    },
+    "ui-synthesis-list": {
+      "template": "synthesis-list.html",
+      "contractRows": ["Intro Síntesis en 30 segundos", "G3 Síntesis de 30 segundos"],
+      "requiredAttributes": ["title"],
+      "slots": ["items"],
+      "source": [
+        "site/content/canonical/PA-S004-session-es.html",
+        "site/content/canonical/PA-S004-session-en.html"
+      ]
+    },
+    "ui-learning-preview": {
+      "template": "learning-preview.html",
+      "contractRows": ["Intro Vista previa del aprendizaje"],
+      "requiredAttributes": ["title", "staffTitle", "frontendTitle", "aiTitle"],
+      "slots": ["staffContent", "frontendContent", "aiContent"],
+      "source": [
+        "site/content/canonical/PA-S004-session-es.html",
+        "site/content/canonical/PA-S004-session-en.html"
+      ]
+    },
+    "ui-preview-entry-card": {
+      "template": "preview-entry-card.html",
+      "contractRows": ["Intro Vista previa del aprendizaje"],
+      "requiredAttributes": ["title"],
+      "slots": ["content"],
+      "source": ["contracts/02-ui-normalization-contract.md", "site/shared/assets/session-ui.css"]
+    },
+    "ui-session-article": {
+      "template": "session-article.html",
+      "contractRows": ["G1 Tipografía"],
+      "requiredAttributes": ["relations"],
+      "slots": ["content"],
+      "source": [
+        "site/content/canonical/PA-S004-session-es.html",
+        "site/content/canonical/PA-S004-session-en.html"
+      ]
+    },
+    "ui-paragraph": {
+      "template": "paragraph.html",
+      "contractRows": ["G1 Párrafos"],
+      "requiredAttributes": [],
+      "slots": ["content"],
+      "source": [
+        "site/content/canonical/PA-S004-session-es.html",
+        "site/content/canonical/PA-S004-session-en.html"
+      ],
+      "forwardAttributes": ["class", "id", "role", "data-*", "aria-*"]
+    },
+    "ui-section-heading": {
+      "template": "section-heading.html",
+      "contractRows": ["G1 Encabezados"],
+      "requiredAttributes": ["id", "number", "title"],
+      "slots": [],
+      "source": [
+        "site/content/canonical/PA-S004-session-es.html",
+        "site/content/canonical/PA-S004-session-en.html"
+      ]
+    },
+    "ui-subtopic-heading": {
+      "template": "subtopic-heading.html",
+      "contractRows": ["G1 Encabezados"],
+      "requiredAttributes": ["id", "kicker", "title"],
+      "slots": [],
+      "source": [
+        "site/content/canonical/PA-S004-session-es.html",
+        "site/content/canonical/PA-S004-session-en.html",
+        "site/shared/assets/session-ui.css"
+      ]
+    },
+    "ui-page-intro": {
+      "template": "page-intro.html",
+      "contractRows": ["G2 Encabezado principal"],
+      "requiredAttributes": [],
+      "slots": ["phase", "title", "lead"],
+      "source": ["site/tooling/pa-s004-html.ts", "site/tooling/render.ts"]
+    },
+    "ui-site-header": {
+      "template": "site-header.html",
+      "contractRows": [],
+      "requiredAttributes": ["openLabel", "homeHref", "actionsLabel", "otherLang", "otherHref"],
+      "slots": ["menuIcon", "breadcrumb", "themeIcons"],
+      "source": ["site/tooling/pa-s004-html.ts", "site/tooling/render.ts"]
+    },
+    "ui-breadcrumb": {
+      "template": "breadcrumb.html",
+      "contractRows": ["G2 Breadcrumb"],
+      "requiredAttributes": ["homeHref", "sessionsHref", "sessionsLabel", "current"],
+      "slots": [],
+      "source": ["site/tooling/pa-s004-html.ts", "site/tooling/render.ts"]
+    },
+    "ui-sidenav": {
+      "template": "sidenav.html",
+      "contractRows": ["G2 Sidenav de escritorio y móvil"],
+      "requiredAttributes": [
+        "navigationLabel",
+        "homeHref",
+        "closeLabel",
+        "curriculumLabel",
+        "foot"
+      ],
+      "slots": ["brandIcon", "closeIcon", "search", "navigation"],
+      "source": ["site/tooling/pa-s004-html.ts", "site/tooling/render.ts"]
+    },
+    "ui-toc": {
+      "template": "toc.html",
+      "contractRows": ["G2 TOC"],
+      "requiredAttributes": ["summary", "heading"],
+      "slots": ["introLinks", "sectionLinks"],
+      "source": ["site/tooling/pa-s004-html.ts", "site/tooling/render.ts"]
+    },
+    "ui-toc-fab": {
+      "template": "toc-fab.html",
+      "contractRows": ["G2 TOC"],
+      "requiredAttributes": ["label"],
+      "slots": [],
+      "source": ["site/tooling/pa-s004-html.ts", "site/tooling/render.ts"]
+    },
+    "ui-footer": {
+      "template": "footer.html",
+      "contractRows": ["G2 Footer"],
+      "requiredAttributes": [],
+      "slots": [],
+      "source": ["site/tooling/pa-s004-html.ts", "site/tooling/render.ts"]
+    },
+    "ui-select": {
+      "template": "select.html",
+      "contractRows": ["Nativo `<select>`"],
+      "requiredAttributes": ["label"],
+      "slots": ["options"],
+      "source": [
+        "site/content/canonical/PA-S004-session-es.html",
+        "site/content/canonical/PA-S004-session-en.html"
+      ]
+    },
+    "ui-button": {
+      "template": "button.html",
+      "contractRows": ["Nativo `<button>`"],
+      "requiredAttributes": [],
+      "slots": ["content"],
+      "source": [
+        "site/content/canonical/PA-S004-session-es.html",
+        "site/content/canonical/PA-S004-session-en.html"
+      ]
+    },
+    "ui-data-table": {
+      "template": "data-table.html",
+      "contractRows": ["G3 Tablas"],
+      "requiredAttributes": ["regionLabel", "caption"],
+      "slots": ["headRows", "bodyRows"],
+      "source": [
+        "site/content/canonical/PA-S004-session-es.html",
+        "site/content/canonical/PA-S004-session-en.html"
+      ]
+    },
+    "ui-code-block": {
+      "template": "code-block.html",
+      "contractRows": ["G3 Bloques de código"],
+      "requiredAttributes": [],
+      "slots": ["code"],
+      "source": [
+        "site/content/canonical/PA-S004-session-es.html",
+        "site/content/canonical/PA-S004-session-en.html",
+        "site/shared/assets/session-ui.css"
+      ]
+    },
+    "ui-blockquote": {
+      "template": "blockquote.html",
+      "contractRows": ["G3 Citas en bloque"],
+      "requiredAttributes": [],
+      "slots": ["content"],
+      "source": [
+        "site/content/canonical/PA-S004-session-es.html",
+        "site/content/canonical/PA-S004-session-en.html",
+        "site/shared/assets/session-ui.css"
+      ]
+    },
+    "ui-disclosure": {
+      "template": "disclosure.html",
+      "contractRows": ["Nativo `<details>/<summary>`"],
+      "requiredAttributes": ["summary"],
+      "slots": ["content"],
+      "source": [
+        "site/content/canonical/PA-S004-session-es.html",
+        "site/content/canonical/PA-S004-session-en.html"
+      ]
+    },
+    "ui-link": {
+      "template": "link.html",
+      "contractRows": ["Nativo `<a>`"],
+      "requiredAttributes": ["href"],
+      "slots": ["content"],
+      "source": [
+        "site/content/canonical/PA-S004-session-es.html",
+        "site/content/canonical/PA-S004-session-en.html"
+      ],
+      "forwardAttributes": [
+        "class",
+        "id",
+        "target",
+        "rel",
+        "lang",
+        "hreflang",
+        "role",
+        "aria-*",
+        "data-*"
+      ]
+    },
+    "ui-external-link": {
+      "template": "external-link.html",
+      "contractRows": ["Nativo `<a>`"],
+      "requiredAttributes": ["href", "title", "newTabText"],
+      "slots": [],
+      "source": [
+        "site/content/canonical/PA-S004-session-es.html",
+        "site/content/canonical/PA-S004-session-en.html",
+        "site/shared/assets/session-ui.css"
+      ]
+    },
+    "ui-synthesis": {
+      "template": "synthesis.html",
+      "contractRows": ["G3 Síntesis de 30 segundos"],
+      "requiredAttributes": [],
+      "slots": ["items"],
+      "source": [
+        "site/content/canonical/PA-S004-session-es.html",
+        "site/content/canonical/PA-S004-session-en.html"
+      ]
+    },
+    "ui-objective": {
+      "template": "objective.html",
+      "contractRows": ["G3 Objetivo"],
+      "requiredAttributes": [],
+      "slots": ["heading", "content"],
+      "source": [
+        "site/content/canonical/PA-S004-session-es.html",
+        "site/content/canonical/PA-S004-session-en.html"
+      ]
+    },
+    "ui-mechanism-steps": {
+      "template": "mechanism-steps.html",
+      "contractRows": ["G3 Pasos lineales (1, 2, 3…)"],
+      "requiredAttributes": [],
+      "slots": ["items"],
+      "source": ["site/shared/assets/session-ui.css"]
+    },
+    "ui-ordered-list": {
+      "template": "ordered-list.html",
+      "contractRows": ["G3 Listas numeradas"],
+      "requiredAttributes": [],
+      "slots": ["items"],
+      "source": [
+        "site/content/canonical/PA-S004-session-es.html",
+        "site/content/canonical/PA-S004-session-en.html",
+        "site/shared/assets/session-ui.css"
+      ],
+      "forwardAttributes": ["class", "id", "role", "aria-*", "data-*"]
+    },
+    "ui-unordered-list": {
+      "template": "unordered-list.html",
+      "contractRows": ["G3 Listas no numeradas"],
+      "requiredAttributes": [],
+      "slots": ["items"],
+      "source": [
+        "site/content/canonical/PA-S004-session-es.html",
+        "site/content/canonical/PA-S004-session-en.html",
+        "site/shared/assets/session-ui.css"
+      ],
+      "forwardAttributes": ["class", "id", "role", "aria-*", "data-*"]
+    },
+    "ui-concept-list": {
+      "template": "concept-list.html",
+      "contractRows": ["G4 Cards para conceptos"],
+      "requiredAttributes": [],
+      "slots": ["concepts"],
+      "source": [
+        "site/content/canonical/PA-S004-session-es.html",
+        "site/content/canonical/PA-S004-session-en.html"
+      ]
+    },
+    "ui-concept-card": {
+      "template": "concept-card.html",
+      "contractRows": ["G4 Cards para conceptos"],
+      "requiredAttributes": ["conceptId", "term", "exampleLabel"],
+      "slots": ["definition", "example"],
+      "source": [
+        "site/content/canonical/PA-S004-session-es.html",
+        "site/content/canonical/PA-S004-session-en.html"
+      ]
+    },
+    "ui-text-block-card": {
+      "template": "text-block-card.html",
+      "contractRows": ["G4 Cards para bloques de texto"],
+      "requiredAttributes": [],
+      "slots": ["content"],
+      "source": ["site/shared/assets/session-ui.css"]
+    },
+    "ui-resource-link-list": {
+      "template": "resource-link-list.html",
+      "contractRows": ["G4 Links de recursos"],
+      "requiredAttributes": [],
+      "slots": ["items"],
+      "source": ["site/shared/assets/session-ui.css"]
+    },
+    "ui-resource-link": {
+      "template": "resource-link.html",
+      "contractRows": ["G4 Links de recursos"],
+      "requiredAttributes": ["href", "title", "newTabText"],
+      "slots": ["description"],
+      "source": ["contracts/02-ui-normalization-contract.md", "site/shared/assets/session-ui.css"]
+    },
+    "ui-study-list": {
+      "template": "study-list.html",
+      "contractRows": ["G4 Checklist"],
+      "requiredAttributes": [],
+      "slots": ["items"],
+      "source": [
+        "site/content/canonical/PA-S004-session-es.html",
+        "site/content/canonical/PA-S004-session-en.html",
+        "site/shared/assets/session-ui.css"
+      ]
+    },
+    "ui-checklist-item": {
+      "template": "checklist-item.html",
+      "contractRows": ["G4 Checklist"],
+      "requiredAttributes": ["studyId"],
+      "slots": ["text"],
+      "source": [
+        "site/content/canonical/PA-S004-session-es.html",
+        "site/content/canonical/PA-S004-session-en.html"
+      ]
+    },
+    "ui-success-criteria": {
+      "template": "success-criteria.html",
+      "contractRows": ["G4 Criterios de éxito"],
+      "requiredAttributes": [],
+      "slots": ["items"],
+      "source": [
+        "site/content/canonical/PA-S004-session-es.html",
+        "site/content/canonical/PA-S004-session-en.html"
+      ]
+    },
+    "ui-success-criterion": {
+      "template": "success-criterion.html",
+      "contractRows": ["G4 Criterios de éxito"],
+      "requiredAttributes": ["studyId"],
+      "slots": ["text"],
+      "source": [
+        "site/content/canonical/PA-S004-session-es.html",
+        "site/content/canonical/PA-S004-session-en.html"
+      ]
+    },
+    "ui-qa-disclosure": {
+      "template": "qa-disclosure.html",
+      "contractRows": ["G4 Collapsible para pregunta y respuesta"],
+      "requiredAttributes": ["question"],
+      "slots": ["answer"],
+      "source": [
+        "site/content/canonical/PA-S004-session-es.html",
+        "site/content/canonical/PA-S004-session-en.html"
+      ]
+    },
+    "ui-mermaid-figure": {
+      "template": "mermaid-figure.html",
+      "contractRows": ["G5 Diagramas"],
+      "requiredAttributes": [
+        "id",
+        "mobileSrc",
+        "desktopSrc",
+        "alt",
+        "legendLabel",
+        "caption",
+        "sourceLabel"
+      ],
+      "slots": ["legendItems", "mermaidSource"],
+      "source": [
+        "site/tooling/render.ts",
+        "site/shared/assets/session-ui.css",
+        "contracts/02-ui-normalization-contract.md"
+      ]
+    },
+    "ui-mind-map": {
+      "template": "mind-map.html",
+      "contractRows": ["G5 Mapa mental"],
+      "requiredAttributes": [
+        "id",
+        "titleId",
+        "descriptionId",
+        "viewBox",
+        "title",
+        "description",
+        "legendLabel",
+        "caption"
+      ],
+      "slots": ["nodesAndLinks", "legendItems"],
+      "source": [
+        "site/content/canonical/PA-S004-session-es.html",
+        "site/content/canonical/PA-S004-session-en.html",
+        "site/shared/assets/session-ui.css"
+      ]
+    },
+    "ui-interactive-mind-map": {
+      "template": "interactive-mind-map.html",
+      "contractRows": ["G5 Mapa mental interactivo"],
+      "requiredAttributes": [
+        "coverage",
+        "items",
+        "title",
+        "instructions",
+        "selectLabel",
+        "graphLabel",
+        "selectedDetail",
+        "allConceptsLabel"
+      ],
+      "slots": ["options", "allConcepts"],
+      "source": [
+        "site/content/canonical/PA-S004-session-es.html",
+        "site/content/canonical/PA-S004-session-en.html",
+        "site/shared/assets/session-ui.js"
+      ]
+    },
+    "ui-flashcard-deck": {
+      "template": "flashcard-deck.html",
+      "contractRows": ["G5 Flashcards"],
+      "requiredAttributes": [
+        "coverage",
+        "items",
+        "title",
+        "counter",
+        "question",
+        "previousLabel",
+        "flipLabel",
+        "nextLabel"
+      ],
+      "slots": [],
+      "source": [
+        "site/content/canonical/PA-S004-session-es.html",
+        "site/content/canonical/PA-S004-session-en.html",
+        "site/shared/assets/session-ui.js"
+      ]
+    },
+    "ui-simulator": {
+      "template": "simulator.html",
+      "contractRows": ["G5 Simuladores"],
+      "requiredAttributes": [
+        "answer",
+        "coverage",
+        "title",
+        "scenario",
+        "controlLabel",
+        "initialOutput"
+      ],
+      "slots": ["options"],
+      "source": [
+        "site/content/canonical/PA-S004-session-es.html",
+        "site/content/canonical/PA-S004-session-en.html",
+        "site/shared/assets/session-ui.js"
+      ]
+    },
+    "ui-architecture-explorer": {
+      "template": "architecture-explorer.html",
+      "contractRows": ["G5 Explorador de arquitectura"],
+      "requiredAttributes": [
+        "coverage",
+        "items",
+        "title",
+        "instructions",
+        "selectLabel",
+        "graphLabel",
+        "selectedDetail",
+        "allConceptsLabel"
+      ],
+      "slots": ["options", "allConcepts"],
+      "source": [
+        "site/content/canonical/PA-S004-session-es.html",
+        "site/content/canonical/PA-S004-session-en.html",
+        "site/shared/assets/session-ui.js"
+      ]
+    },
+    "ui-decision-matrix": {
+      "template": "decision-matrix.html",
+      "contractRows": ["G5 Matriz de decisión"],
+      "requiredAttributes": ["coverage", "title", "scenario", "criteriaLegend"],
+      "slots": ["criteria", "scoreSummary", "results"],
+      "source": [
+        "site/content/canonical/PA-S004-session-es.html",
+        "site/content/canonical/PA-S004-session-en.html",
+        "site/shared/assets/session-ui.js"
+      ]
+    },
+    "ui-matrix-criterion": {
+      "template": "matrix-criterion.html",
+      "contractRows": ["G5 Matriz de decisión"],
+      "requiredAttributes": ["label", "weight", "max", "min", "value"],
+      "slots": [],
+      "source": [
+        "site/content/canonical/PA-S004-session-es.html",
+        "site/content/canonical/PA-S004-session-en.html"
+      ]
+    },
+    "ui-matrix-result": {
+      "template": "matrix-result.html",
+      "contractRows": ["G5 Matriz de decisión"],
+      "requiredAttributes": ["max", "value", "bar", "label"],
+      "slots": [],
+      "source": [
+        "site/content/canonical/PA-S004-session-es.html",
+        "site/content/canonical/PA-S004-session-en.html"
+      ]
+    },
+    "ui-area-tabs": {
+      "template": "area-tabs.html",
+      "contractRows": ["G5 Selector de áreas profesionales"],
+      "requiredAttributes": ["id", "tablistLabel", "staffLabel", "frontendLabel", "aiLabel"],
+      "slots": ["staffContent", "frontendContent", "aiContent"],
+      "source": [
+        "site/content/canonical/PA-S001-session-es.html",
+        "site/content/canonical/PA-S001-session-en.html",
+        "site/tooling/render.ts",
+        "site/shared/assets/session-ui.js",
+        "site/shared/assets/session-ui.css"
+      ]
+    },
+    "ui-visual-studio-tabs": {
+      "template": "visual-studio-tabs.html",
+      "contractRows": ["G5 Visual Learning Studio"],
+      "requiredAttributes": ["scope", "tablistLabel"],
+      "slots": ["tabs", "panels"],
+      "source": [
+        "site/content/canonical/PA-S004-session-es.html",
+        "site/content/canonical/PA-S004-session-en.html",
+        "site/shared/assets/session-ui.js"
+      ]
+    },
+    "ui-visual-studio-tab": {
+      "template": "visual-studio-tab.html",
+      "contractRows": ["G5 Visual Learning Studio"],
+      "requiredAttributes": ["id", "panelId", "selected", "tabindex", "label"],
+      "slots": [],
+      "source": ["site/shared/assets/session-ui.js"]
+    },
+    "ui-visual-studio-panel": {
+      "template": "visual-studio-panel.html",
+      "contractRows": ["G5 Visual Learning Studio"],
+      "requiredAttributes": ["id", "widget", "tabId"],
+      "slots": ["content"],
+      "source": ["site/shared/assets/session-ui.js"]
+    },
+    "ui-work-resource": {
+      "template": "work-resource.html",
+      "contractRows": ["G4 Recursos de trabajo"],
+      "requiredAttributes": ["title", "href", "linkLabel", "newTabText"],
+      "slots": ["description"],
+      "source": ["contracts/02-ui-normalization-contract.md", "site/shared/assets/session-ui.css"]
+    },
+    "ui-mermaid-inline-figure": {
+      "template": "mermaid-inline-figure.html",
+      "contractRows": ["G5 Diagramas"],
+      "requiredAttributes": ["id", "legendLabel", "caption", "sourceLabel"],
+      "slots": ["svg", "legendItems", "mermaidSource"],
+      "source": [
+        "site/content/canonical/PA-S004-session-es.html",
+        "site/content/canonical/PA-S004-session-en.html"
+      ]
+    },
+    "ui-native-table": {
+      "template": "native-table.html",
+      "contractRows": ["Nativo `<table>`"],
+      "requiredAttributes": ["caption"],
+      "slots": ["headRows", "bodyRows"],
+      "source": [
+        "site/content/canonical/PA-S004-session-es.html",
+        "site/content/canonical/PA-S004-session-en.html"
+      ]
+    },
+    "ui-native-code-block": {
+      "template": "native-code-block.html",
+      "contractRows": ["Nativo `<pre><code>`"],
+      "requiredAttributes": [],
+      "slots": ["code"],
+      "source": [
+        "site/content/canonical/PA-S004-session-es.html",
+        "site/content/canonical/PA-S004-session-en.html"
+      ]
+    },
+    "ui-native-blockquote": {
+      "template": "native-blockquote.html",
+      "contractRows": ["Nativo `<blockquote>`"],
+      "requiredAttributes": [],
+      "slots": ["content"],
+      "source": ["site/shared/assets/session-ui.css", "contracts/02-ui-normalization-contract.md"]
+    },
+    "ui-work-resource-list": {
+      "template": "work-resource-list.html",
+      "contractRows": ["G4 Recursos de trabajo"],
+      "requiredAttributes": [],
+      "slots": ["items"],
+      "source": ["site/shared/assets/session-ui.css", "contracts/02-ui-normalization-contract.md"]
+    },
+    "ui-flashcard-face": {
+      "template": "flashcard-face.html",
+      "contractRows": ["G5 Flashcards"],
+      "requiredAttributes": ["revealed", "toggleLabel", "frontHidden", "backHidden"],
+      "slots": ["question", "answer"],
+      "source": ["site/shared/assets/session-ui.js", "site/shared/assets/session-ui.css"]
+    },
+    "ui-mind-map-picker": {
+      "template": "mind-map-picker.html",
+      "contractRows": ["G5 Mapa mental interactivo"],
+      "requiredAttributes": [
+        "groupLabel",
+        "categoryLabel",
+        "categoryAriaLabel",
+        "conceptLabel",
+        "conceptAriaLabel"
+      ],
+      "slots": ["categoryOptions", "conceptOptions"],
+      "source": ["site/shared/assets/session-ui.js", "site/shared/assets/session-ui.css"]
+    },
+    "ui-architecture-selector": {
+      "template": "architecture-selector.html",
+      "contractRows": ["G5 Explorador de arquitectura"],
+      "requiredAttributes": [
+        "groupLabel",
+        "categoryLabel",
+        "categoryAriaLabel",
+        "componentLabel",
+        "componentAriaLabel"
+      ],
+      "slots": ["categoryOptions", "componentOptions"],
+      "source": ["site/shared/assets/session-ui.js", "site/shared/assets/session-ui.css"]
+    },
+    "ui-simulator-controls": {
+      "template": "simulator-controls.html",
+      "contractRows": ["G5 Simuladores"],
+      "requiredAttributes": ["legend"],
+      "slots": ["controls"],
+      "source": [
+        "contracts/01-html-semantic-contract.md",
+        "contracts/02-ui-normalization-contract.md",
+        "site/shared/assets/session-ui.css"
+      ]
+    },
+    "ui-matrix-live-summary": {
+      "template": "matrix-live-summary.html",
+      "contractRows": ["G5 Matriz de decisión"],
+      "requiredAttributes": ["live", "label"],
+      "slots": ["value", "score"],
+      "source": ["site/shared/assets/session-ui.js", "site/shared/assets/session-ui.css"]
+    },
+    "ui-matrix-range-pair": {
+      "template": "matrix-range-pair.html",
+      "contractRows": ["G5 Matriz de decisión"],
+      "requiredAttributes": ["rangeId", "weight", "value", "min", "max", "step", "numberLabel"],
+      "slots": ["label"],
+      "source": ["site/shared/assets/session-ui.js", "site/shared/assets/session-ui.css"]
+    },
+    "ui-matrix-progress-control": {
+      "template": "matrix-progress-control.html",
+      "contractRows": ["G5 Matriz de decisión"],
+      "requiredAttributes": [
+        "max",
+        "value",
+        "bar",
+        "label",
+        "editorId",
+        "editLabel",
+        "valueLabel",
+        "inputLabel"
+      ],
+      "slots": ["output", "note"],
+      "source": ["site/shared/assets/session-ui.js", "site/shared/assets/session-ui.css"]
+    },
+    "ui-diagram": {
+      "template": "diagram.html",
+      "contractRows": ["G5 Diagramas"],
+      "requiredAttributes": ["id", "legendLabel", "caption", "sourceLabel"],
+      "slots": ["svg", "legendItems", "mermaidSource"],
+      "source": [
+        "site/content/canonical/PA-S004-session-es.html",
+        "site/content/canonical/PA-S004-session-en.html"
+      ],
+      "compatibilityOf": "ui-mermaid-inline-figure"
+    },
+    "ui-flashcards": {
+      "template": "flashcards.html",
+      "contractRows": ["G5 Flashcards"],
+      "requiredAttributes": [
+        "coverage",
+        "items",
+        "title",
+        "counter",
+        "question",
+        "previousLabel",
+        "flipLabel",
+        "nextLabel"
+      ],
+      "slots": [],
+      "source": [
+        "site/content/canonical/PA-S004-session-es.html",
+        "site/content/canonical/PA-S004-session-en.html",
+        "site/shared/assets/session-ui.js"
+      ],
+      "compatibilityOf": "ui-flashcard-deck"
+    },
+    "ui-professional-areas": {
+      "template": "professional-areas.html",
+      "contractRows": ["G5 Selector de áreas profesionales"],
+      "requiredAttributes": ["id", "tablistLabel", "staffLabel", "frontendLabel", "aiLabel"],
+      "slots": ["staffContent", "frontendContent", "aiContent"],
+      "source": [
+        "site/content/canonical/PA-S001-session-es.html",
+        "site/content/canonical/PA-S001-session-en.html",
+        "site/tooling/render.ts",
+        "site/shared/assets/session-ui.js",
+        "site/shared/assets/session-ui.css"
+      ],
+      "compatibilityOf": "ui-area-tabs"
+    },
+    "ui-qa": {
+      "template": "qa.html",
+      "contractRows": ["G4 Collapsible para pregunta y respuesta"],
+      "requiredAttributes": ["question"],
+      "slots": ["answer"],
+      "source": [
+        "site/content/canonical/PA-S004-session-es.html",
+        "site/content/canonical/PA-S004-session-en.html"
+      ],
+      "compatibilityOf": "ui-qa-disclosure"
+    },
+    "ui-resource-list": {
+      "template": "resource-list.html",
+      "contractRows": ["G4 Links de recursos"],
+      "requiredAttributes": [],
+      "slots": ["items"],
+      "source": ["site/shared/assets/session-ui.css"],
+      "compatibilityOf": "ui-resource-link-list"
+    },
+    "ui-study-check": {
+      "template": "study-check.html",
+      "contractRows": ["G4 Checklist"],
+      "requiredAttributes": ["studyId"],
+      "slots": ["text"],
+      "source": [
+        "site/content/canonical/PA-S004-session-es.html",
+        "site/content/canonical/PA-S004-session-en.html"
+      ],
+      "compatibilityOf": "ui-checklist-item"
+    },
+    "ui-table": {
+      "template": "table.html",
+      "contractRows": ["G3 Tablas"],
+      "requiredAttributes": ["regionLabel", "caption"],
+      "slots": ["headRows", "bodyRows"],
+      "source": [
+        "site/content/canonical/PA-S004-session-es.html",
+        "site/content/canonical/PA-S004-session-en.html"
+      ],
+      "compatibilityOf": "ui-data-table"
+    },
+    "ui-text-card": {
+      "template": "text-card.html",
+      "contractRows": ["G4 Cards para bloques de texto"],
+      "requiredAttributes": [],
+      "slots": ["content"],
+      "source": ["site/shared/assets/session-ui.css"],
+      "compatibilityOf": "ui-text-block-card"
+    },
+    "ui-visual-studio": {
+      "template": "visual-studio.html",
+      "contractRows": ["G5 Visual Learning Studio"],
+      "requiredAttributes": ["scope", "tablistLabel"],
+      "slots": ["tabs", "panels"],
+      "source": [
+        "site/content/canonical/PA-S004-session-es.html",
+        "site/content/canonical/PA-S004-session-en.html",
+        "site/shared/assets/session-ui.js"
+      ],
+      "compatibilityOf": "ui-visual-studio-tabs"
+    },
+    "ui-interactive-mind-map-global": {
+      "template": "interactive-mind-map-global.html",
+      "contractRows": ["G5 Mapa mental interactivo"],
+      "requiredAttributes": [
+        "coverage",
+        "items",
+        "title",
+        "instructions",
+        "selectLabel",
+        "graphLabel",
+        "selectedDetail",
+        "allConceptsLabel"
+      ],
+      "slots": ["options", "allConcepts"],
+      "source": [
+        "site/content/canonical/PA-S004-session-es.html",
+        "site/content/canonical/PA-S004-session-en.html",
+        "site/shared/assets/session-ui.js"
+      ],
+      "variantOf": "ui-interactive-mind-map"
+    },
+    "ui-flashcard-deck-global": {
+      "template": "flashcard-deck-global.html",
+      "contractRows": ["G5 Flashcards"],
+      "requiredAttributes": [
+        "coverage",
+        "items",
+        "title",
+        "counter",
+        "question",
+        "previousLabel",
+        "flipLabel",
+        "nextLabel"
+      ],
+      "slots": [],
+      "source": [
+        "site/content/canonical/PA-S004-session-es.html",
+        "site/content/canonical/PA-S004-session-en.html",
+        "site/shared/assets/session-ui.js"
+      ],
+      "variantOf": "ui-flashcard-deck"
+    },
+    "ui-simulator-global": {
+      "template": "simulator-global.html",
+      "contractRows": ["G5 Simuladores"],
+      "requiredAttributes": [
+        "answer",
+        "coverage",
+        "title",
+        "scenario",
+        "controlLabel",
+        "initialOutput"
+      ],
+      "slots": ["options"],
+      "source": [
+        "site/content/canonical/PA-S004-session-es.html",
+        "site/content/canonical/PA-S004-session-en.html",
+        "site/shared/assets/session-ui.js"
+      ],
+      "variantOf": "ui-simulator"
+    },
+    "ui-architecture-explorer-global": {
+      "template": "architecture-explorer-global.html",
+      "contractRows": ["G5 Explorador de arquitectura"],
+      "requiredAttributes": [
+        "coverage",
+        "items",
+        "title",
+        "instructions",
+        "selectLabel",
+        "graphLabel",
+        "selectedDetail",
+        "allConceptsLabel"
+      ],
+      "slots": ["options", "allConcepts"],
+      "source": [
+        "site/content/canonical/PA-S004-session-es.html",
+        "site/content/canonical/PA-S004-session-en.html",
+        "site/shared/assets/session-ui.js"
+      ],
+      "variantOf": "ui-architecture-explorer"
+    },
+    "ui-decision-matrix-global": {
+      "template": "decision-matrix-global.html",
+      "contractRows": ["G5 Matriz de decisión"],
+      "requiredAttributes": ["coverage", "title", "scenario", "criteriaLegend"],
+      "slots": ["criteria", "scoreSummary", "results"],
+      "source": [
+        "site/content/canonical/PA-S004-session-es.html",
+        "site/content/canonical/PA-S004-session-en.html",
+        "site/shared/assets/session-ui.js"
+      ],
+      "variantOf": "ui-decision-matrix"
+    },
+    "ui-heading-h1": {
+      "template": "heading-h1.html",
+      "contractRows": ["G2 Encabezado principal"],
+      "requiredAttributes": [],
+      "slots": ["content"],
+      "forwardAttributes": ["class", "id", "lang", "role", "aria-*", "data-*"],
+      "source": [
+        "site/content/canonical/PA-S004-session-es.html",
+        "site/content/canonical/PA-S004-session-en.html"
+      ]
+    },
+    "ui-heading-h2": {
+      "template": "heading-h2.html",
+      "contractRows": ["G1 Encabezados"],
+      "requiredAttributes": [],
+      "slots": ["content"],
+      "forwardAttributes": ["class", "id", "lang", "role", "aria-*", "data-*"],
+      "source": [
+        "site/content/canonical/PA-S004-session-es.html",
+        "site/content/canonical/PA-S004-session-en.html"
+      ]
+    },
+    "ui-heading-h3": {
+      "template": "heading-h3.html",
+      "contractRows": ["G1 Encabezados"],
+      "requiredAttributes": [],
+      "slots": ["content"],
+      "forwardAttributes": ["class", "id", "lang", "role", "aria-*", "data-*"],
+      "source": [
+        "site/content/canonical/PA-S004-session-es.html",
+        "site/content/canonical/PA-S004-session-en.html"
+      ]
+    },
+    "ui-heading-h4": {
+      "template": "heading-h4.html",
+      "contractRows": ["G1 Encabezados"],
+      "requiredAttributes": [],
+      "slots": ["content"],
+      "forwardAttributes": ["class", "id", "lang", "role", "aria-*", "data-*"],
+      "source": [
+        "site/content/canonical/PA-S004-session-es.html",
+        "site/content/canonical/PA-S004-session-en.html"
+      ]
+    },
+    "ui-visual-studio-scope": {
+      "template": "visual-studio-scope.html",
+      "contractRows": ["G5 Visual Learning Studio"],
+      "requiredAttributes": ["scope"],
+      "slots": ["content"],
+      "variantOf": "ui-visual-studio-tabs",
+      "source": [
+        "site/content/canonical/PA-S004-session-es.html",
+        "site/content/canonical/PA-S004-session-en.html",
+        "site/shared/assets/session-ui.js"
+      ]
+    },
+    "ui-heading-h6": {
+      "template": "heading-h6.html",
+      "contractRows": ["G1 Encabezados"],
+      "requiredAttributes": [],
+      "slots": ["content"],
+      "forwardAttributes": ["class", "id", "lang", "role", "aria-*", "data-*"],
+      "source": ["session-inputs/PA-S007-ES.html"]
+    },
+    "ui-control-button": {
+      "template": "control-button.html",
+      "contractRows": ["Nativo `<button>`"],
+      "requiredAttributes": [],
+      "slots": ["content"],
+      "forwardAttributes": ["class", "id", "disabled", "aria-*", "data-*"],
+      "variantOf": "ui-button",
+      "source": ["session-inputs/PA-S007-ES.html"]
+    },
+    "ui-control-select": {
+      "template": "control-select.html",
+      "contractRows": ["Nativo `<select>`"],
+      "requiredAttributes": ["label"],
+      "slots": ["options"],
+      "forwardAttributes": ["class", "id", "name", "aria-*", "data-*"],
+      "variantOf": "ui-select",
+      "source": ["session-inputs/PA-S007-ES.html"]
+    },
+    "ui-live-paragraph": {
+      "template": "live-paragraph.html",
+      "contractRows": ["G1 Párrafos"],
+      "requiredAttributes": [],
+      "slots": ["content"],
+      "forwardAttributes": ["class", "id", "role", "hidden", "data-*", "aria-*"],
+      "variantOf": "ui-paragraph",
+      "source": ["session-inputs/PA-S007-ES.html"]
+    },
+    "ui-widget-surface": {
+      "template": "widget-surface.html",
+      "contractRows": ["G5 Visuales e interactivos"],
+      "requiredAttributes": [],
+      "slots": ["content"],
+      "forwardAttributes": ["class", "id", "role", "aria-*", "data-*"],
+      "source": ["session-inputs/PA-S007-ES.html", "site/shared/assets/session-ui.js"]
+    },
+    "ui-heading-h5": {
+      "template": "heading-h5.html",
+      "contractRows": ["G1 Encabezados"],
+      "requiredAttributes": [],
+      "slots": ["content"],
+      "forwardAttributes": ["class", "id", "lang", "role", "aria-*", "data-*"],
+      "source": [
+        "site/content/canonical/PA-S004-session-es.html",
+        "site/content/canonical/PA-S004-session-en.html"
+      ]
+    },
+    "ui-related-mind-map": {
+      "template": "related-mind-map.html",
+      "contractRows": ["G5 Mapa mental interactivo"],
+      "requiredAttributes": [
+        "coverage",
+        "items",
+        "relations",
+        "title",
+        "instructions",
+        "selectLabel",
+        "graphLabel",
+        "selectedDetail",
+        "allConceptsLabel"
+      ],
+      "slots": ["options", "allConcepts"],
+      "variantOf": "ui-interactive-mind-map",
+      "source": ["session-inputs/PA-S002-ES.html", "site/shared/assets/session-ui.js"]
+    },
+    "ui-related-architecture-explorer": {
+      "template": "related-architecture-explorer.html",
+      "contractRows": ["G5 Explorador de arquitectura"],
+      "requiredAttributes": [
+        "coverage",
+        "items",
+        "relations",
+        "title",
+        "instructions",
+        "selectLabel",
+        "graphLabel",
+        "selectedDetail",
+        "allConceptsLabel"
+      ],
+      "slots": ["options", "allConcepts"],
+      "variantOf": "ui-architecture-explorer",
+      "source": ["session-inputs/PA-S002-ES.html", "site/shared/assets/session-ui.js"]
+    },
+    "ui-guided-flashcards": {
+      "template": "guided-flashcards.html",
+      "contractRows": ["G5 Flashcards"],
+      "requiredAttributes": [
+        "coverage",
+        "items",
+        "title",
+        "instructions",
+        "counter",
+        "question",
+        "previousLabel",
+        "flipLabel",
+        "nextLabel"
+      ],
+      "slots": ["fallback"],
+      "variantOf": "ui-flashcard-deck",
+      "source": ["session-inputs/PA-S002-ES.html", "site/shared/assets/session-ui.js"]
+    },
+    "ui-two-select-simulator": {
+      "template": "two-select-simulator.html",
+      "contractRows": ["G5 Simuladores"],
+      "requiredAttributes": [
+        "outcomes",
+        "title",
+        "scenario",
+        "controlsLegend",
+        "firstLabel",
+        "secondLabel",
+        "initialOutput"
+      ],
+      "slots": ["firstOptions", "secondOptions", "fallback"],
+      "variantOf": "ui-simulator",
+      "source": ["session-inputs/PA-S002-ES.html", "site/shared/assets/session-ui.js"]
+    },
+    "ui-weighted-matrix": {
+      "template": "weighted-matrix.html",
+      "contractRows": ["G5 Matriz de decisión"],
+      "requiredAttributes": [
+        "scores",
+        "resultLabels",
+        "title",
+        "scenario",
+        "controlsLegend",
+        "firstLabel",
+        "secondLabel",
+        "firstMin",
+        "firstMax",
+        "firstValue",
+        "secondMin",
+        "secondMax",
+        "secondValue",
+        "initialOutput",
+        "firstAlternative",
+        "secondAlternative",
+        "firstScore",
+        "secondScore"
+      ],
+      "slots": ["fallback"],
+      "variantOf": "ui-decision-matrix",
+      "source": ["session-inputs/PA-S002-ES.html", "site/shared/assets/session-ui.js"]
+    },
+    "ui-focusable-code-block": {
+      "template": "focusable-code-block.html",
+      "contractRows": ["G3 Bloques de código", "Nativo `<pre><code>`"],
+      "requiredAttributes": [],
+      "slots": ["code"],
+      "variantOf": "ui-code-block",
+      "source": ["session-inputs/PA-S002-ES.html", "contracts/02-ui-normalization-contract.md"]
+    }
+  },
+  "inventory": {
+    "groups": [
+      {
+        "id": "G1",
+        "name": "Fundamentos globales",
+        "items": [
+          {
+            "name": "Tipografía",
+            "status": "closed",
+            "tag": "ui-session-article",
+            "contractLine": 87
+          },
+          {
+            "name": "Encabezados",
+            "status": "closed",
+            "tag": "ui-section-heading",
+            "contractLine": 88
+          },
+          {
+            "name": "Párrafos",
+            "status": "closed",
+            "tag": "ui-paragraph",
+            "contractLine": 89
+          },
+          {
+            "name": "Secciones",
+            "status": "pending",
+            "tag": null,
+            "contractLine": 90
+          }
+        ]
+      },
+      {
+        "id": "G2",
+        "name": "Shell y navegación",
+        "items": [
+          {
+            "name": "Encabezado principal",
+            "status": "closed",
+            "tag": "ui-page-intro",
+            "contractLine": 96
+          },
+          {
+            "name": "Breadcrumb",
+            "status": "closed",
+            "tag": "ui-breadcrumb",
+            "contractLine": 97
+          },
+          {
+            "name": "Sidenav de escritorio y móvil",
+            "status": "closed",
+            "tag": "ui-sidenav",
+            "contractLine": 98
+          },
+          {
+            "name": "TOC",
+            "status": "closed",
+            "tag": "ui-toc",
+            "contractLine": 99
+          },
+          {
+            "name": "Footer",
+            "status": "closed",
+            "tag": "ui-footer",
+            "contractLine": 100
+          }
+        ]
+      },
+      {
+        "id": "G3",
+        "name": "Bloques de lectura y listas",
+        "items": [
+          {
+            "name": "Síntesis de 30 segundos",
+            "status": "closed",
+            "tag": "ui-synthesis",
+            "contractLine": 106
+          },
+          {
+            "name": "Objetivo",
+            "status": "closed",
+            "tag": "ui-objective",
+            "contractLine": 107
+          },
+          {
+            "name": "Pasos lineales (1, 2, 3…)",
+            "status": "closed",
+            "tag": "ui-mechanism-steps",
+            "contractLine": 108
+          },
+          {
+            "name": "Listas numeradas",
+            "status": "closed",
+            "tag": "ui-ordered-list",
+            "contractLine": 109
+          },
+          {
+            "name": "Listas no numeradas",
+            "status": "closed",
+            "tag": "ui-unordered-list",
+            "contractLine": 110
+          },
+          {
+            "name": "Tablas",
+            "status": "closed",
+            "tag": "ui-data-table",
+            "contractLine": 111
+          },
+          {
+            "name": "Bloques de código",
+            "status": "closed",
+            "tag": "ui-code-block",
+            "contractLine": 112
+          },
+          {
+            "name": "Citas en línea",
+            "status": "pending",
+            "tag": null,
+            "contractLine": 113
+          },
+          {
+            "name": "Citas en bloque",
+            "status": "closed",
+            "tag": "ui-blockquote",
+            "contractLine": 114
+          }
+        ]
+      },
+      {
+        "id": "G4",
+        "name": "Cards y bloques de sesión",
+        "items": [
+          {
+            "name": "Cards para conceptos",
+            "status": "closed",
+            "tag": "ui-concept-card",
+            "contractLine": 122
+          },
+          {
+            "name": "Cards para bloques de texto",
+            "status": "closed",
+            "tag": "ui-text-block-card",
+            "contractLine": 123
+          },
+          {
+            "name": "Links de recursos",
+            "status": "closed",
+            "tag": "ui-resource-link-list",
+            "contractLine": 124
+          },
+          {
+            "name": "Recursos de trabajo",
+            "status": "closed",
+            "tag": "ui-work-resource-list",
+            "contractLine": 125
+          },
+          {
+            "name": "Ejercicio",
+            "status": "pending",
+            "tag": null,
+            "contractLine": 126
+          },
+          {
+            "name": "Checklist",
+            "status": "closed",
+            "tag": "ui-checklist-item",
+            "contractLine": 127
+          },
+          {
+            "name": "Entregables de la sesión",
+            "status": "pending",
+            "tag": null,
+            "contractLine": 128
+          },
+          {
+            "name": "Criterios de éxito",
+            "status": "closed",
+            "tag": "ui-success-criteria",
+            "contractLine": 129
+          },
+          {
+            "name": "Puente a la siguiente sesión",
+            "status": "pending",
+            "tag": null,
+            "contractLine": 130
+          },
+          {
+            "name": "Collapsible para pregunta y respuesta",
+            "status": "closed",
+            "tag": "ui-qa-disclosure",
+            "contractLine": 131
+          }
+        ]
+      },
+      {
+        "id": "G5",
+        "name": "Visuales e interactivos",
+        "items": [
+          {
+            "name": "Diagramas",
+            "status": "closed",
+            "tag": "ui-mermaid-figure",
+            "contractLine": 137
+          },
+          {
+            "name": "Flashcards",
+            "status": "closed",
+            "tag": "ui-flashcard-deck",
+            "contractLine": 138
+          },
+          {
+            "name": "Mapa mental",
+            "status": "closed",
+            "tag": "ui-mind-map",
+            "contractLine": 139
+          },
+          {
+            "name": "Mapa mental interactivo",
+            "status": "closed",
+            "tag": "ui-interactive-mind-map",
+            "contractLine": 140
+          },
+          {
+            "name": "Simuladores",
+            "status": "closed",
+            "tag": "ui-simulator",
+            "contractLine": 141
+          },
+          {
+            "name": "Explorador de arquitectura",
+            "status": "closed",
+            "tag": "ui-architecture-explorer",
+            "contractLine": 142
+          },
+          {
+            "name": "Selector de áreas profesionales",
+            "status": "closed",
+            "tag": "ui-area-tabs",
+            "contractLine": 143
+          },
+          {
+            "name": "Visual Learning Studio",
+            "status": "closed",
+            "tag": "ui-visual-studio-tabs",
+            "contractLine": 144
+          },
+          {
+            "name": "Matriz de decisión",
+            "status": "closed",
+            "tag": "ui-decision-matrix",
+            "contractLine": 145
+          }
+        ]
+      }
+    ],
+    "native": [
+      {
+        "name": "`<select>`",
+        "status": "closed",
+        "tag": "ui-select",
+        "contractLine": 59
+      },
+      {
+        "name": "`<button>`",
+        "status": "closed",
+        "tag": "ui-button",
+        "contractLine": 60
+      },
+      {
+        "name": "`<table>`",
+        "status": "closed",
+        "tag": "ui-native-table",
+        "contractLine": 61
+      },
+      {
+        "name": "`<pre><code>`",
+        "status": "closed",
+        "tag": "ui-native-code-block",
+        "contractLine": 63
+      },
+      {
+        "name": "`<blockquote>`",
+        "status": "closed",
+        "tag": "ui-native-blockquote",
+        "contractLine": 64
+      },
+      {
+        "name": "`<details>/<summary>`",
+        "status": "closed",
+        "tag": "ui-disclosure",
+        "contractLine": 65
+      },
+      {
+        "name": "`<a>`",
+        "status": "closed",
+        "tag": "ui-link",
+        "contractLine": 66
+      }
+    ]
+  }
+}

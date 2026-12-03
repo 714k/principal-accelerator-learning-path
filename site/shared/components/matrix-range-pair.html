@@ -1,0 +1,27 @@
+<label>
+  {{label}}
+  <span class="decision-matrix-range-pair">
+    <input
+      id="{{rangeId}}"
+      class="decision-matrix-input"
+      data-weight="{{weight}}"
+      data-value="{{value}}"
+      type="range"
+      min="{{min}}"
+      max="{{max}}"
+      step="{{step}}"
+      value="{{value}}"
+    />
+    <input
+      id="{{rangeId}}-number"
+      class="decision-matrix-input decision-matrix-number-input"
+      data-value="{{value}}"
+      type="number"
+      min="{{min}}"
+      max="{{max}}"
+      step="{{step}}"
+      value="{{value}}"
+      aria-label="{{numberLabel}}"
+    />
+  </span>
+</label>

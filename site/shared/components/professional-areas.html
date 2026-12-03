@@ -1,0 +1,70 @@
+<div class="professional-area-tabs" data-professional-area-tabs>
+  <div class="professional-area-tablist" role="tablist" aria-label="{{tablistLabel}}" hidden>
+    <button
+      class="professional-area-tab"
+      id="{{id}}-tab-1"
+      type="button"
+      role="tab"
+      aria-label="{{staffLabel}}"
+      aria-controls="{{id}}-panel-1"
+      aria-selected="true"
+      tabindex="0"
+    >
+      <span class="professional-area-tab-full">{{staffLabel}}</span
+      ><span class="professional-area-tab-short">Staff</span>
+    </button>
+    <button
+      class="professional-area-tab"
+      id="{{id}}-tab-2"
+      type="button"
+      role="tab"
+      aria-label="{{frontendLabel}}"
+      aria-controls="{{id}}-panel-2"
+      aria-selected="false"
+      tabindex="-1"
+    >
+      <span class="professional-area-tab-full">{{frontendLabel}}</span
+      ><span class="professional-area-tab-short">FPA</span>
+    </button>
+    <button
+      class="professional-area-tab"
+      id="{{id}}-tab-3"
+      type="button"
+      role="tab"
+      aria-label="{{aiLabel}}"
+      aria-controls="{{id}}-panel-3"
+      aria-selected="false"
+      tabindex="-1"
+    >
+      <span class="professional-area-tab-full">{{aiLabel}}</span
+      ><span class="professional-area-tab-short">AIPE</span>
+    </button>
+  </div>
+  <div
+    class="professional-area-panel"
+    id="{{id}}-panel-1"
+    role="tabpanel"
+    aria-labelledby="{{id}}-tab-1"
+    tabindex="0"
+  >
+    {{staffContent}}
+  </div>
+  <div
+    class="professional-area-panel"
+    id="{{id}}-panel-2"
+    role="tabpanel"
+    aria-labelledby="{{id}}-tab-2"
+    tabindex="0"
+  >
+    {{frontendContent}}
+  </div>
+  <div
+    class="professional-area-panel"
+    id="{{id}}-panel-3"
+    role="tabpanel"
+    aria-labelledby="{{id}}-tab-3"
+    tabindex="0"
+  >
+    {{aiContent}}
+  </div>
+</div>

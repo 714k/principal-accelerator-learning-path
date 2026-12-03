@@ -1,0 +1,15 @@
+---
+name: create-session
+description: Crear una sesión PA-SNNN bilingüe desde una fuente completa del repositorio o una ruta proporcionada, usando PA-S004 y el catálogo declarativo. Usar al pedir una nueva sesión por número.
+---
+
+# Crear una sesión
+
+Recibe `$1` como número de tres dígitos (`007`, `008`, etc.) y `$2` como ruta opcional de la fuente. En una invocación de la Skill, interpreta esos valores desde el mensaje del usuario; la sustitución posicional automática corresponde al Custom Prompt. Ejecuta una sesión por conversación nueva (`1 sesión = 1 hilo`).
+
+1. Valida `$1` con `^[0-9]{3}$`; forma `PA-S$1`. Lee `AGENTS.md`, después `contracts/01-html-semantic-contract.md`, `contracts/02-ui-normalization-contract.md` y `site/shared/components/manifest.json`. Inspecciona `git status`, `docs/PA-S001-BUILD.md` y las Project Sources pertinentes. Conserva los cambios existentes.
+2. Localiza la fuente completa: usa `$2` si existe; de lo contrario busca `PA-S$1*` en `session-inputs/`, `project-sources/` y `site/content/canonical/` con `rg --files`; revisa también `PA-S$1-payload/` si existe. Resuelve rutas relativas desde la raíz del repo. Lee `project-sources/03-MASTER-ROADMAP.md` y las Sources temáticas para currículo y alcance, sin confundir roadmap, referencias o ejemplos parciales con una sesión completa.
+3. Patrón comprobado: `session-inputs/PA-S001-ES.html`, `session-inputs/PA-S004-ES-rev4.html` y `session-inputs/PA-S005-ES.html` son entradas HTML; PA-S001 también tiene `PA-S001-payload/`; PA-S003 conserva teoría ES/EN en `site/content/canonical/PA-S003-theory-{es,en}.md`. `project-sources/PA-S002-*` contiene referencias parciales; la sesión canónica completa está en `site/content/canonical/PA-S002-session-{es,en}.html`. Si no hay fuente íntegra de `PA-S$1`, detente y solicita la ruta; no la generes desde el roadmap ni inventes contenido.
+4. Inventaría el 100 % de texto, código, tablas, diagramas, ejercicios, ejemplos y enlaces de la fuente. Clona estructuralmente `site/content/canonical/PA-S004-session-{es,en}.html` hacia `PA-S$1-session-{es,en}.html` y sustituye solo el contenido pedagógico. Conserva la presentación de los cinco bloques `excludedPending` del manifest, elimina avisos editoriales y no resuelvas tareas del alumno.
+5. Usa exclusivamente etiquetas `<ui-*>` registradas en `site/shared/components/manifest.json` para todos los componentes cerrados. Si falta una etiqueta necesaria, añade antes su plantilla y entrada al catálogo compartido. No escribas markup estructural crudo de esos componentes ni CSS/JS inline por sesión. Produce la traducción inglesa completa con los mismos IDs, anclas, estructura e interacciones.
+6. Registra ambas rutas en `site/tooling/build.ts`, índices, búsqueda y navegación lateral ES/EN según corresponda. Verifica integridad de contenido, referencias ARIA, semántica, paridad y operación sin JavaScript. Ejecuta `npm run check` hasta que pase en verde; informa fuente elegida, archivos modificados, resultados y cualquier límite real. No hagas commit, push, PR ni publicación sin petición explícita.

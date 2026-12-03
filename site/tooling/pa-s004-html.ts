@@ -1,8 +1,10 @@
-import { placeTocFabsAtSectionEnds, shell } from './render.ts';
+import { expandSessionComponents, placeTocFabsAtSectionEnds, shell } from './render.ts';
 
 type Lang = 'es' | 'en';
 
 export function assertS004HtmlPair(spanish: string, english: string): void {
+  spanish = expandSessionComponents(spanish);
+  english = expandSessionComponents(english);
   const signature = (source: string) => ({
     sections: [...source.matchAll(/<section\b[^>]*\bid="([^"]+)"/g)].map((match) => match[1]),
     widgets: [...source.matchAll(/\bdata-widget="([^"]+)"/g)].map((match) => match[1]),
@@ -33,26 +35,37 @@ export function assertS004HtmlPair(spanish: string, english: string): void {
 }
 
 export function renderS004Html(source: string, lang: Lang, base: string): string {
+  source = expandSessionComponents(source.replace(/^<!-- prettier-ignore -->\s*/, ''));
   const es = lang === 'es';
   const title = source.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1];
   const lead = source.match(/<h1\b[^>]*>[\s\S]*?<\/h1>\s*<p class="lead">([\s\S]*?)<\/p>/i)?.[1];
   const phase = source.match(/<article[^>]*>\s*<p class="eyebrow">([\s\S]*?)<\/p>/i)?.[1];
-  const toc = source.match(/<nav id="table-of-contents"[\s\S]*?<\/nav>/i)?.[0];
+  const toc =
+    source.match(/<details class="toc" id="table-of-contents">[\s\S]*?<\/details>/i)?.[0] ??
+    source.match(/<nav id="table-of-contents"[\s\S]*?<\/nav>/i)?.[0];
   if (!title || !lead || !phase || !toc) throw new Error(`Incomplete PA-S004 ${lang} source`);
-  const tocBody = toc.replace(/<h2 id="toc-heading">[\s\S]*?<\/h2>/i, '');
-  const tocDetails = `<details class="toc" id="table-of-contents"><summary>${es ? 'Tabla de contenido' : 'Table of contents'}</summary><nav aria-labelledby="toc-heading"><h2 class="sr-only" id="toc-heading">${es ? 'Contenido' : 'Contents'}</h2>${tocBody.replace(/^<nav[^>]*>|<\/nav>$/g, '')}</nav></details>`;
+  const tocDetails = toc.startsWith('<details')
+    ? toc
+    : (() => {
+        const tocBody = toc.replace(/<h2 id="toc-heading">[\s\S]*?<\/h2>/i, '');
+        return `<details class="toc" id="table-of-contents"><summary>${es ? 'Tabla de contenido' : 'Table of contents'}</summary><nav aria-labelledby="toc-heading"><h2 class="sr-only" id="toc-heading">${es ? 'Contenido' : 'Contents'}</h2>${tocBody.replace(/^<nav[^>]*>|<\/nav>$/g, '')}</nav></details>`;
+      })();
   const article = source
     .replace(
       /<article[^>]*>\s*<p class="eyebrow">[\s\S]*?<\/p>\s*<h1\b[^>]*>[\s\S]*?<\/h1>\s*<p class="lead">[\s\S]*?<\/p>/i,
       (opening) => {
-        const dataRelations = opening.match(/\bdata-relations='[^']*'/)?.[0] || '';
+        const dataRelations = opening.match(/\bdata-relations=(?:"[^"]*"|'[^']*')/)?.[0] || '';
         return `<article class="canonical-theory session-source" ${dataRelations}>`;
       },
     )
     .replace(toc, '')
     .replace(/<\/article>\s*$/, '</article>');
-  const breadcrumb = `<nav class="breadcrumb" aria-label="Breadcrumb"><a href="${base}${lang}/">Dashboard</a><span aria-hidden="true">/</span><a href="${base}${lang}/sessions/">${es ? 'Sesiones' : 'Sessions'}</a><span aria-hidden="true">/</span><span>PA-S004</span></nav>`;
-  const intro = `<div class="page-intro"><p class="eyebrow">${phase}</p><h1>${title}</h1><p class="lead">${lead}</p></div>`;
+  const breadcrumb = expandSessionComponents(
+    `<ui-breadcrumb home-href="${base}${lang}/" sessions-href="${base}${lang}/sessions/" sessions-label="${es ? 'Sesiones' : 'Sessions'}" current="PA-S004"></ui-breadcrumb>`,
+  );
+  const intro = expandSessionComponents(
+    `<ui-page-intro><ui-slot name="phase">${phase}</ui-slot><ui-slot name="title">${title}</ui-slot><ui-slot name="lead">${lead}</ui-slot></ui-page-intro>`,
+  );
   return shell(
     lang,
     title.replace(/<[^>]+>/g, ''),

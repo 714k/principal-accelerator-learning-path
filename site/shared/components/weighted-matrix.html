@@ -1,0 +1,39 @@
+<div
+  class="widget"
+  data-widget="decision-matrix"
+  data-weighted-matrix=""
+  data-scores="{{scores}}"
+  data-result-labels="{{resultLabels}}"
+>
+  <h5>{{title}}</h5>
+  <p>{{scenario}}</p>
+  <fieldset class="decision-matrix-controls">
+    <legend class="sr-only">{{controlsLegend}}</legend>
+    <label
+      >{{firstLabel}}<input
+        data-weight="a"
+        type="range"
+        min="{{firstMin}}"
+        max="{{firstMax}}"
+        value="{{firstValue}}"
+    /></label>
+    <label
+      >{{secondLabel}}<input
+        data-weight="b"
+        type="range"
+        min="{{secondMin}}"
+        max="{{secondMax}}"
+        value="{{secondValue}}"
+    /></label>
+  </fieldset>
+  <p aria-live="polite" class="panel">{{initialOutput}}</p>
+  <div class="decision-matrix-result">
+    <label
+      >{{firstAlternative}}<progress data-bar="a" max="5" value="{{firstScore}}"></progress
+    ></label>
+    <label
+      >{{secondAlternative}}<progress data-bar="b" max="5" value="{{secondScore}}"></progress
+    ></label>
+  </div>
+  <noscript>{{fallback}}</noscript>
+</div>

@@ -5303,28 +5303,36 @@ function resolve(variants: Variant[], locale: string, slug: string) {
       <span class="section-number" aria-hidden="true">Sección 10</span
       ><span class="section-title">Recursos de trabajo</span>
     </h2>
-    <dl>
-      <dt>Fixtures bilingües</dt>
-      <dd>
-        Propuestos: creados por el estudiante con dos variantes válidas y casos adversos; insumos de
-        pruebas de contrato.
-      </dd>
-      <dt>Manifiesto de rutas</dt>
-      <dd>
-        Propuesto: generado por el build a partir de IDs, slugs y anchors; permite validar
-        colisiones y destinos.
-      </dd>
-      <dt>Herramientas de navegador</dt>
-      <dd>
-        Intl, consola y almacenamiento web para observar resultados; herramientas existentes de la
-        plataforma web.
-      </dd>
-      <dt>Registro de decisión</dt>
-      <dd>
-        Propuesto: plantilla de contexto, alternativas, decisión, consecuencias y pruebas;
-        completarlo con evidencia del repositorio.
-      </dd>
-    </dl>
+    <ul class="canonical-unordered-list">
+      <li>
+        <strong>Fixtures bilingües</strong>
+        <span
+          >Propuestos: creados por el estudiante con dos variantes válidas y casos adversos; insumos
+          de pruebas de contrato.</span
+        >
+      </li>
+      <li>
+        <strong>Manifiesto de rutas</strong>
+        <span
+          >Propuesto: generado por el build a partir de IDs, slugs y anchors; permite validar
+          colisiones y destinos.</span
+        >
+      </li>
+      <li>
+        <strong>Herramientas de navegador</strong>
+        <span
+          >Intl, consola y almacenamiento web para observar resultados; herramientas existentes de
+          la plataforma web.</span
+        >
+      </li>
+      <li>
+        <strong>Registro de decisión</strong>
+        <span
+          >Propuesto: plantilla de contexto, alternativas, decisión, consecuencias y pruebas;
+          completarlo con evidencia del repositorio.</span
+        >
+      </li>
+    </ul>
   </section>
   <section id="deliverables" data-section="deliverables" aria-labelledby="deliverables-heading">
     <h2 id="deliverables-heading" class="section-heading">
@@ -5351,28 +5359,50 @@ function resolve(variants: Variant[], locale: string, slug: string) {
       ><span class="section-title">Checklist de revisión</span>
     </h2>
     <p>Marca o desmarca tus actividades de estudio. El registro local no acredita dominio.</p>
-    <label
-      ><input type="checkbox" data-study-id="PA-S005:review:01" /> Distingo internacionalización y
-      localización.</label
-    ><label
-      ><input type="checkbox" data-study-id="PA-S005:review:02" /> Puedo explicar idioma, locale,
-      moneda y zona horaria.</label
-    ><label
-      ><input type="checkbox" data-study-id="PA-S005:review:03" /> Diseño IDs y variantes de
-      contenido con revisión.</label
-    ><label
-      ><input type="checkbox" data-study-id="PA-S005:review:04" /> Resuelvo rutas y anchors por
-      identidad.</label
-    ><label
-      ><input type="checkbox" data-study-id="PA-S005:review:05" /> Defino fallback y rechazo
-      faltantes críticos.</label
-    ><label
-      ><input type="checkbox" data-study-id="PA-S005:review:06" /> Preservo estado y manejo errores
-      de almacenamiento.</label
-    ><label
-      ><input type="checkbox" data-study-id="PA-S005:review:07" /> Compruebo nombres accesibles,
-      idioma y dirección.</label
-    >
+    <ul class="study-list">
+      <li>
+        <label
+          ><input type="checkbox" data-study-id="PA-S005:review:01" /> Distingo internacionalización
+          y localización.</label
+        >
+      </li>
+      <li>
+        <label
+          ><input type="checkbox" data-study-id="PA-S005:review:02" /> Puedo explicar idioma,
+          locale, moneda y zona horaria.</label
+        >
+      </li>
+      <li>
+        <label
+          ><input type="checkbox" data-study-id="PA-S005:review:03" /> Diseño IDs y variantes de
+          contenido con revisión.</label
+        >
+      </li>
+      <li>
+        <label
+          ><input type="checkbox" data-study-id="PA-S005:review:04" /> Resuelvo rutas y anchors por
+          identidad.</label
+        >
+      </li>
+      <li>
+        <label
+          ><input type="checkbox" data-study-id="PA-S005:review:05" /> Defino fallback y rechazo
+          faltantes críticos.</label
+        >
+      </li>
+      <li>
+        <label
+          ><input type="checkbox" data-study-id="PA-S005:review:06" /> Preservo estado y manejo
+          errores de almacenamiento.</label
+        >
+      </li>
+      <li>
+        <label
+          ><input type="checkbox" data-study-id="PA-S005:review:07" /> Compruebo nombres accesibles,
+          idioma y dirección.</label
+        >
+      </li>
+    </ul>
     <p id="storage-status" aria-live="polite"></p>
   </section>
   <section

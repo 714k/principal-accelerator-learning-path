@@ -3,6 +3,8 @@ import { hasMobileDiagramVariant, outputForDiagram, outputForMobileDiagram } fro
 import { renderCanonical, SUCCESS_IDS } from './canonical.ts';
 import { orderSessionReadingBlocks } from './session-reading-order.ts';
 import hljs from 'highlight.js';
+import { readFileSync } from 'node:fs';
+import { parseFragment } from 'parse5';
 export function escapeHtml(value: string): string {
   return value.replace(
     /[&<>"']/g,
@@ -206,7 +208,9 @@ function globalNav(
     link(`${root}sessions/PA-S003/`, 'PA-S003', current === 'sessions/PA-S003/') +
     link(`${root}sessions/PA-S004/`, 'PA-S004', current === 'sessions/PA-S004/') +
     link(`${root}sessions/PA-S005/`, 'PA-S005', current === 'sessions/PA-S005/') +
-    `<p class="nav-phase">F1–F5 · ${es ? 'Sin sesiones publicadas' : 'No published sessions'}</p>`;
+    `<p class="nav-phase">F1 · ${es ? 'Diseño y arquitectura de software' : 'Software design and architecture'}</p>` +
+    link(`${root}sessions/PA-S007/`, 'PA-S007', current === 'sessions/PA-S007/') +
+    `<p class="nav-phase">F2–F5 · ${es ? 'Sin sesiones publicadas' : 'No published sessions'}</p>`;
   const projectItems =
     link(projects, es ? 'Todos los proyectos' : 'All projects', current === 'projects/') +
     link(`${projects}p0/`, 'P0 · Accelerator', current === 'projects/p0/') +
@@ -218,34 +222,25 @@ function globalNav(
     link(`${base}portfolio/`, es ? 'Portafolio público' : 'Public portfolio');
   const s001 = sessionId === 'PA-S001';
   const s002 = sessionId === 'PA-S002';
-  const s004or005 = sessionId === 'PA-S004' || sessionId === 'PA-S005';
+  const s004or005 = sessionId === 'PA-S004' || sessionId === 'PA-S005' || sessionId === 'PA-S007';
   const learnItems =
-    s001 || s004or005
+    s001 || s002 || s004or005
       ? link(`${session}#concepts`, es ? 'Conceptos' : 'Concepts') +
         link(`${session}#main-topic`, es ? 'Tema principal' : 'Main topic') +
         link(`${session}#global-studio`, es ? 'Estudio visual' : 'Visual learning') +
         link(`${session}#exercises`, es ? 'Ejercicios' : 'Exercises') +
         link(`${session}#checklist`, es ? 'Lista de estudio' : 'Study checklist')
-      : s002
-        ? link(`${session}#concepts`, es ? 'Conceptos' : 'Concepts') +
-          link(`${session}#main-topic`, es ? 'Tema principal' : 'Main topic') +
-          link(`${session}#visual-learning-studio`, es ? 'Estudio visual' : 'Visual learning') +
-          link(`${session}#exercises`, es ? 'Ejercicios' : 'Exercises') +
-          link(`${session}#study-checklist`, es ? 'Lista de estudio' : 'Study checklist')
-        : link(`${session}#concepts`, es ? 'Conceptos' : 'Concepts') +
-          link(`${session}#main.p0-boundaries`, es ? 'Tema principal' : 'Main topic') +
-          link(`${session}#visual-learning-studio`, es ? 'Estudio visual' : 'Visual learning') +
-          link(`${session}#exercises`, es ? 'Ejercicios' : 'Exercises') +
-          link(`${session}#study-checklist`, es ? 'Lista de estudio' : 'Study checklist');
+      : link(`${session}#concepts`, es ? 'Conceptos' : 'Concepts') +
+        link(`${session}#main.p0-boundaries`, es ? 'Tema principal' : 'Main topic') +
+        link(`${session}#visual-learning-studio`, es ? 'Estudio visual' : 'Visual learning') +
+        link(`${session}#exercises`, es ? 'Ejercicios' : 'Exercises') +
+        link(`${session}#study-checklist`, es ? 'Lista de estudio' : 'Study checklist');
   const resourceItems =
-    s001 || s004or005
+    s001 || s002 || s004or005
       ? link(`${session}#sources`, es ? 'Fuentes y referencias' : 'Sources and references') +
         link(`${session}#work-resources`, es ? 'Recursos' : 'Resources')
-      : s002
-        ? link(`${session}#sources`, es ? 'Fuentes y referencias' : 'Sources and references') +
-          link(`${session}#resources`, es ? 'Recursos' : 'Resources')
-        : link(`${session}#sources`, es ? 'Fuentes y referencias' : 'Sources and references') +
-          link(`${session}#resources`, es ? 'Recursos' : 'Resources');
+      : link(`${session}#sources`, es ? 'Fuentes y referencias' : 'Sources and references') +
+        link(`${session}#resources`, es ? 'Recursos' : 'Resources');
   const navigationLabel = es
     ? variant === 'mobile'
       ? 'Navegación del programa móvil'
@@ -356,15 +351,200 @@ function decorateProfessionalAreaTabs(markup: string, lang: 'es' | 'en'): string
     },
   );
 }
+type ComponentDefinition = {
+  template: string;
+  requiredAttributes: string[];
+  slots: string[];
+  forwardAttributes?: string[];
+};
+
+let componentCatalog:
+  Record<string, { definition: ComponentDefinition; markup: string }> | undefined;
+
+function loadComponentCatalog(): Record<
+  string,
+  { definition: ComponentDefinition; markup: string }
+> {
+  if (componentCatalog) return componentCatalog;
+  const directory = new URL('../shared/components/', import.meta.url);
+  const manifest = JSON.parse(readFileSync(new URL('manifest.json', directory), 'utf8')) as {
+    components: Record<string, ComponentDefinition>;
+  };
+  const catalog: Record<string, { definition: ComponentDefinition; markup: string }> = {};
+  for (const [tag, definition] of Object.entries(manifest.components)) {
+    if (!/^ui-[a-z][a-z0-9-]*$/.test(tag) || !/^[a-z][a-z0-9-]*\.html$/.test(definition.template))
+      throw new Error(`Invalid component catalog entry: ${tag}`);
+    const template = readFileSync(new URL(definition.template, directory), 'utf8').trimEnd();
+    const declared = new Set([
+      ...definition.requiredAttributes,
+      ...definition.slots,
+      ...(definition.forwardAttributes ? ['attributes'] : []),
+    ]);
+    const used = [...template.matchAll(/{{\s*([A-Za-z][A-Za-z0-9]*)\s*}}/g)].map(
+      (match) => match[1]!,
+    );
+    if (
+      used.some((name) => !declared.has(name)) ||
+      [...declared].some((name) => !used.includes(name))
+    )
+      throw new Error(`Placeholder declaration mismatch in ${definition.template}`);
+    catalog[tag] = { definition, markup: template };
+  }
+  componentCatalog = catalog;
+  return catalog;
+}
+
+type DeclarativeNode = {
+  tagName: string;
+  attrs: { name: string; value: string }[];
+  startOffset: number;
+  startTagEnd: number;
+  endTagStart: number;
+  endOffset: number;
+  children: DeclarativeNode[];
+};
+
+// Custom tags can occur inside <ol>, <table> and other native contexts. A browser
+// parser repairs those contexts, so scan only the declarative tags and keep all
+// intervening source bytes unchanged.
+function declarativeNodes(markup: string): DeclarativeNode[] {
+  const roots: DeclarativeNode[] = [];
+  const stack: DeclarativeNode[] = [];
+  for (let offset = 0; offset < markup.length;) {
+    const start = markup.indexOf('<', offset);
+    if (start < 0) break;
+    if (markup.startsWith('<!--', start)) {
+      const end = markup.indexOf('-->', start + 4);
+      if (end < 0) throw new Error('Unclosed HTML comment in declarative markup');
+      offset = end + 3;
+      continue;
+    }
+    let quote: '"' | "'" | undefined;
+    let end = start + 1;
+    for (; end < markup.length; end++) {
+      const char = markup[end];
+      if (quote) {
+        if (char === quote) quote = undefined;
+      } else if (char === '"' || char === "'") quote = char;
+      else if (char === '>') break;
+    }
+    if (end === markup.length) throw new Error('Unclosed HTML tag in declarative markup');
+    const token = markup.slice(start, end + 1);
+    offset = end + 1;
+    const match = token.match(/^<\s*(\/?)\s*(ui-[a-z][a-z0-9-]*)\b/i);
+    if (!match) continue;
+    const tagName = match[2]!.toLowerCase();
+    if (match[1]) {
+      const node = stack.pop();
+      if (!node || node.tagName !== tagName)
+        throw new Error(`Mismatched declarative closing tag </${tagName}>`);
+      node.endTagStart = start;
+      node.endOffset = end + 1;
+      continue;
+    }
+    if (/\/\s*>$/.test(token)) throw new Error(`<${tagName}> needs an explicit closing tag`);
+    const parsed = parseFragment(`${token}</${tagName}>`);
+    const element = parsed.childNodes.find(
+      (child) => 'tagName' in child && child.tagName === tagName,
+    );
+    if (!element || !('attrs' in element)) throw new Error(`Invalid <${tagName}> tag`);
+    const node: DeclarativeNode = {
+      tagName,
+      attrs: element.attrs,
+      startOffset: start,
+      startTagEnd: end + 1,
+      endTagStart: -1,
+      endOffset: -1,
+      children: [],
+    };
+    if (stack.length) stack[stack.length - 1]!.children.push(node);
+    else roots.push(node);
+    stack.push(node);
+  }
+  if (stack.length) throw new Error(`Unclosed declarative tag <${stack.at(-1)!.tagName}>`);
+  return roots;
+}
+
+/** Expand declarative components at build time while copying slot HTML byte for byte. */
+export function expandSessionComponents(markup: string): string {
+  const catalog = loadComponentCatalog();
+  if (!/<ui-[a-z]/i.test(markup)) return markup;
+  const components = declarativeNodes(markup);
+  const render = (node: DeclarativeNode): string => {
+    const entry = catalog[node.tagName];
+    if (!entry) throw new Error(`Unknown declarative component <${node.tagName}>`);
+    const { definition, markup: template } = entry;
+    const values: Record<string, string> = {};
+    for (const name of definition.requiredAttributes) {
+      const attribute = node.attrs.find(
+        (candidate) =>
+          candidate.name === name.toLowerCase() ||
+          candidate.name === name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`),
+      );
+      if (!attribute) throw new Error(`<${node.tagName}> is missing required attribute ${name}`);
+      values[name] = escapeHtml(attribute.value);
+    }
+    const permittedAttributes = new Set(
+      definition.requiredAttributes.flatMap((name) => [
+        name.toLowerCase(),
+        name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`),
+      ]),
+    );
+    const forward = definition.forwardAttributes ?? [];
+    const canForward = (name: string): boolean =>
+      forward.includes(name) ||
+      forward.some((pattern) => pattern.endsWith('*') && name.startsWith(pattern.slice(0, -1)));
+    const forwarded: string[] = [];
+    for (const attribute of node.attrs) {
+      if (!permittedAttributes.has(attribute.name) && !canForward(attribute.name))
+        throw new Error(`<${node.tagName}> has undeclared attribute ${attribute.name}`);
+      if (canForward(attribute.name) && !permittedAttributes.has(attribute.name))
+        forwarded.push(`${attribute.name}="${escapeHtml(attribute.value)}"`);
+    }
+    if (definition.forwardAttributes) values.attributes = forwarded.join(' ');
+    const bodyStart = node.startTagEnd;
+    const bodyEnd = node.endTagStart;
+    const slots = node.children.filter((child) => child.tagName === 'ui-slot');
+    if (slots.length) {
+      let remainder = markup.slice(bodyStart, bodyEnd);
+      for (const slot of [...slots].reverse()) {
+        const name = slot.attrs.find((attribute) => attribute.name === 'name')?.value;
+        if (!name || !definition.slots.includes(name))
+          throw new Error(`<${node.tagName}> has an invalid <ui-slot>`);
+        if (name in values) throw new Error(`<${node.tagName}> repeats slot ${name}`);
+        values[name] = expandSessionComponents(markup.slice(slot.startTagEnd, slot.endTagStart));
+        remainder =
+          remainder.slice(0, slot.startOffset - bodyStart) +
+          remainder.slice(slot.endOffset - bodyStart);
+      }
+      if (remainder.trim()) throw new Error(`<${node.tagName}> has content outside its slots`);
+    } else if (markup.slice(bodyStart, bodyEnd).trim()) {
+      if (definition.slots.length !== 1)
+        throw new Error(`<${node.tagName}> requires explicit <ui-slot name="…"> elements`);
+      values[definition.slots[0]!] = expandSessionComponents(markup.slice(bodyStart, bodyEnd));
+    }
+    for (const slot of definition.slots) values[slot] ??= '';
+    return template.replace(
+      /{{\s*([A-Za-z][A-Za-z0-9]*)\s*}}/g,
+      (_match, name: string) => values[name]!,
+    );
+  };
+  for (const node of components.reverse()) {
+    markup = markup.slice(0, node.startOffset) + render(node) + markup.slice(node.endOffset);
+  }
+  return markup;
+}
+
 export function normalizeSessionMarkup(
   markup: string,
   lang: 'es' | 'en',
   decorateExternalLinks = false,
 ): string {
-  const responsiveImages = markup.replace(
+  const expandedMarkup = expandSessionComponents(markup);
+  const responsiveImages = expandedMarkup.replace(
     /<img\b[^>]*\bsrc="([^"]+)"[^>]*>/gi,
     (image, url: string, offset: number) => {
-      const prefix = markup.slice(0, offset);
+      const prefix = expandedMarkup.slice(0, offset);
       if (prefix.lastIndexOf('<picture') > prefix.lastIndexOf('</picture>')) return image;
       const source = url.match(/\/shared\/diagrams\/(.+)\.svg$/)?.[1];
       if (
@@ -518,7 +698,7 @@ export function normalizeSessionMarkup(
     /<h([23])\b([^>]*)>([\s\S]*?)<\/h\1>/gi,
     (whole, level: string, attributes: string, content: string) => {
       const titleSpan = content.match(
-        /(<span\b[^>]*class="[^"]*\bsection-title\b[^"]*"[^>]*>)([\s\S]*?)(<\/span>)/i,
+        /(<span\b[^>]*class="[^"]*\bsection-title\b[^"]*"[^>]*>)([\s\S]*?)(<\/span\s*>)/i,
       );
       const title = (titleSpan?.[2] ?? content).trim();
       const topic =
@@ -1033,7 +1213,7 @@ export function home(
   const checklistTotal = session.dashboard.checklistIds.length;
   const body = `<div class="home-hero"><p class="eyebrow">F0 / PA-S001</p><h1>${es ? 'Panel de aprendizaje' : 'Learning dashboard'}</h1><p class="lead">${es ? 'Actividad de estudio local, estado canónico y evidencia se presentan por separado.' : 'Local study activity, canonical status, and evidence are shown separately.'}</p></div><div class="dashboard-grid">
   <section class="dash-card dash-card--featured" id="study"><p class="eyebrow">01 / ${es ? 'ESTUDIO' : 'STUDY'}</p><h2>${es ? 'Actividad marcada' : 'Marked study activity'}</h2><p data-study-summary>${es ? 'Las marcas de estudio locales aparecen aquí al habilitar JavaScript.' : 'Local study marks appear here when JavaScript is enabled.'}</p><figure class="study-chart" data-study-chart data-session-id="${escapeHtml(session.id)}" data-exercise-ids="${exerciseIds}" data-criteria-ids="${checklistIds}" data-success-ids="${successIds}"><figcaption>${es ? 'Barras · Marcas en este navegador' : 'Bar · Marks in this browser'}</figcaption><div class="chart-row"><label for="study-exercises">${es ? 'Ejercicios' : 'Exercises'}</label><progress id="study-exercises" data-study-progress="exercise" max="${exerciseTotal}"></progress><output data-study-count="exercise">— / ${exerciseTotal}</output></div><div class="chart-row"><label for="study-criteria">${es ? 'Criterios de repaso' : 'Review criteria'}</label><progress id="study-criteria" data-study-progress="criteria" max="${checklistTotal}"></progress><output data-study-count="criteria">— / ${checklistTotal}</output></div></figure>${renderStudyVisuals(lang, exerciseTotal, checklistTotal)}${renderStudyTable(lang, exerciseTotal, checklistTotal)}<p class="muted">${es ? 'Las visualizaciones y la tabla muestran actividad local, no dominio acreditado.' : 'The visualizations and table show local study activity, not assessed mastery.'}</p></section>
-  <section class="dash-card dash-card--wide" id="roadmap"><p class="eyebrow">02 / ROADMAP</p><h2>${es ? 'Sesiones disponibles' : 'Available sessions'}</h2><div class="dashboard-table-wrap"><table class="dashboard-table"><caption>${es ? 'Sesiones disponibles' : 'Available sessions'}</caption><thead><tr><th scope="col">${es ? 'Sesión' : 'Session'}</th><th scope="col">${es ? 'Fase' : 'Phase'}</th></tr></thead><tbody><tr><th scope="row"><a href="${base}${lang}/sessions/PA-S001/">${escapeHtml(session.id)} · ${escapeHtml(session.title)}</a></th><td>F0</td></tr><tr><th scope="row"><a href="${base}${lang}/sessions/PA-S002/">PA-S002 · ${es ? 'Monorepo y estándares de ingeniería' : 'Monorepo and engineering standards'}</a></th><td>F0</td></tr><tr><th scope="row"><a href="${base}${lang}/sessions/PA-S003/">PA-S003 · ${es ? 'Arquitectura del portafolio y Learning Site' : 'Portfolio and Learning Site architecture'}</a></th><td>F0</td></tr><tr><th scope="row"><a href="${base}${lang}/sessions/PA-S004/">PA-S004 · ${es ? 'Design System, Design Tokens y fundamentos de accesibilidad' : 'Design Systems, Design Tokens, and Accessibility Fundamentals'}</a></th><td>F0</td></tr><tr><th scope="row"><a href="${base}${lang}/sessions/PA-S005/">PA-S005 · ${es ? 'Arquitectura de contenido bilingüe e internacionalización' : 'Bilingual content architecture and internationalization'}</a></th><td>F0</td></tr></tbody></table></div><p class="muted">${es ? 'F1–F5: sin sesiones publicadas todavía.' : 'F1–F5: no sessions published yet.'}</p></section>
+  <section class="dash-card dash-card--wide" id="roadmap"><p class="eyebrow">02 / ROADMAP</p><h2>${es ? 'Sesiones disponibles' : 'Available sessions'}</h2><div class="dashboard-table-wrap"><table class="dashboard-table"><caption>${es ? 'Sesiones disponibles' : 'Available sessions'}</caption><thead><tr><th scope="col">${es ? 'Sesión' : 'Session'}</th><th scope="col">${es ? 'Fase' : 'Phase'}</th></tr></thead><tbody><tr><th scope="row"><a href="${base}${lang}/sessions/PA-S001/">${escapeHtml(session.id)} · ${escapeHtml(session.title)}</a></th><td>F0</td></tr><tr><th scope="row"><a href="${base}${lang}/sessions/PA-S002/">PA-S002 · ${es ? 'Monorepos y estándares de ingeniería' : 'Monorepo and engineering standards'}</a></th><td>F0</td></tr><tr><th scope="row"><a href="${base}${lang}/sessions/PA-S003/">PA-S003 · ${es ? 'Arquitectura del portafolio y Learning Site' : 'Portfolio and Learning Site architecture'}</a></th><td>F0</td></tr><tr><th scope="row"><a href="${base}${lang}/sessions/PA-S004/">PA-S004 · ${es ? 'Design System, Design Tokens y fundamentos de accesibilidad' : 'Design Systems, Design Tokens, and Accessibility Fundamentals'}</a></th><td>F0</td></tr><tr><th scope="row"><a href="${base}${lang}/sessions/PA-S005/">PA-S005 · ${es ? 'Arquitectura de contenido bilingüe e internacionalización' : 'Bilingual content architecture and internationalization'}</a></th><td>F0</td></tr><tr><th scope="row"><a href="${base}${lang}/sessions/PA-S007/">PA-S007 · ${es ? 'Abstracción, encapsulación y modularidad en sistemas de producto' : 'Abstraction, encapsulation, and modularity in product systems'}</a></th><td>F1</td></tr></tbody></table></div><p class="muted">${es ? 'F2–F5: sin sesiones publicadas todavía.' : 'F2–F5: no sessions published yet.'}</p></section>
   <section class="dash-card dash-card--featured" id="signals"><p class="eyebrow">03 / ${es ? 'RESUMEN' : 'OVERVIEW'}</p><h2>${es ? 'Señales principales' : 'Key signals'}</h2>${renderSignalsTable(lang, canonicalStatus, masteryStatus)}<p class="muted">${es ? 'Cada fila conserva su fuente; la actividad local no modifica estos estados.' : 'Each row retains its source; local study activity does not modify these statuses.'}</p></section>
   <section class="dash-card" id="status"><p class="eyebrow">04 / ${es ? 'ESTADO' : 'STATUS'}</p><h2>${es ? 'Estado general del programa' : 'Overall program status'}</h2><p><strong>${escapeHtml(statusLabel(canonicalStatus))}</strong></p><p class="muted">${es ? 'Fuente: 07-PROGRESS.md. Las marcas locales no modifican este estado.' : 'Source: 07-PROGRESS.md. Local marks do not change this status.'}</p></section>
   <section class="dash-card" id="mastery"><p class="eyebrow">05 / L1–L5</p><h2>${es ? 'Dominio respaldado' : 'Evidence-backed mastery'}</h2><p><strong>${masteryStatus === 'not-assessed' ? (es ? 'Sin evaluar' : 'Not assessed') : escapeHtml(masteryStatus)}</strong></p><p class="muted">${es ? 'No hay niveles ni mediciones asignados.' : 'No levels or measurements are assigned.'}</p></section>
@@ -1046,7 +1226,7 @@ export function home(
 }
 export function sessionsIndex(lang: 'es' | 'en', base: string): string {
   const es = lang === 'es';
-  const body = `<nav class="breadcrumb" aria-label="Breadcrumb"><a href="${base}${lang}/">Dashboard</a><span aria-hidden="true">/</span><span>${es ? 'Sesiones' : 'Sessions'}</span></nav><p class="eyebrow">F0</p><h1>${es ? 'Sesiones' : 'Sessions'}</h1><p class="lead">${es ? 'Índice publicable de sesiones disponibles.' : 'Publishable index of available sessions.'}</p><div class="cards"><a class="card" href="${base}${lang}/sessions/PA-S001/"><span>PA-S001</span><h2>${es ? 'Fundamentos de ingeniería de software: arquitectura, plataforma y alcance Staff → Principal' : 'Fundamentals of software engineering: architecture, platform and scope Staff → Principal'}</h2></a><a class="card" href="${base}${lang}/sessions/PA-S002/"><span>PA-S002</span><h2>${es ? 'Monorepo y estándares de ingeniería' : 'Monorepo and engineering standards'}</h2></a><a class="card" href="${base}${lang}/sessions/PA-S003/"><span>PA-S003</span><h2>${es ? 'Arquitectura del portafolio y Learning Site' : 'Portfolio and Learning Site architecture'}</h2></a><a class="card" href="${base}${lang}/sessions/PA-S004/"><span>PA-S004</span><h2>${es ? 'Design System, Design Tokens y fundamentos de accesibilidad' : 'Design Systems, Design Tokens, and Accessibility Fundamentals'}</h2></a><a class="card" href="${base}${lang}/sessions/PA-S005/"><span>PA-S005</span><h2>${es ? 'Arquitectura de contenido bilingüe e internacionalización' : 'Bilingual content architecture and internationalization'}</h2></a></div>`;
+  const body = `<nav class="breadcrumb" aria-label="Breadcrumb"><a href="${base}${lang}/">Dashboard</a><span aria-hidden="true">/</span><span>${es ? 'Sesiones' : 'Sessions'}</span></nav><p class="eyebrow">F0–F1</p><h1>${es ? 'Sesiones' : 'Sessions'}</h1><p class="lead">${es ? 'Índice publicable de sesiones disponibles.' : 'Publishable index of available sessions.'}</p><div class="cards"><a class="card" href="${base}${lang}/sessions/PA-S001/"><span>PA-S001</span><h2>${es ? 'Fundamentos de ingeniería de software: arquitectura, plataforma y alcance Staff → Principal' : 'Fundamentals of software engineering: architecture, platform and scope Staff → Principal'}</h2></a><a class="card" href="${base}${lang}/sessions/PA-S002/"><span>PA-S002</span><h2>${es ? 'Monorepos y estándares de ingeniería' : 'Monorepo and engineering standards'}</h2></a><a class="card" href="${base}${lang}/sessions/PA-S003/"><span>PA-S003</span><h2>${es ? 'Arquitectura del portafolio y Learning Site' : 'Portfolio and Learning Site architecture'}</h2></a><a class="card" href="${base}${lang}/sessions/PA-S004/"><span>PA-S004</span><h2>${es ? 'Design System, Design Tokens y fundamentos de accesibilidad' : 'Design Systems, Design Tokens, and Accessibility Fundamentals'}</h2></a><a class="card" href="${base}${lang}/sessions/PA-S005/"><span>PA-S005</span><h2>${es ? 'Arquitectura de contenido bilingüe e internacionalización' : 'Bilingual content architecture and internationalization'}</h2></a><a class="card" href="${base}${lang}/sessions/PA-S007/"><span>PA-S007</span><h2>${es ? 'Abstracción, encapsulación y modularidad en sistemas de producto' : 'Abstraction, encapsulation, and modularity in product systems'}</h2></a></div>`;
   return shell(
     lang,
     es ? 'Sesiones' : 'Sessions',

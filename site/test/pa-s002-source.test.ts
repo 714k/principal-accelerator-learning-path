@@ -2,50 +2,104 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
+import { parseFragment, type DefaultTreeAdapterTypes } from 'parse5';
 import { renderS002 } from '../tooling/pa-s002.ts';
 import { assertS002HtmlPair, renderS002Html } from '../tooling/pa-s002-html.ts';
-import { sessionsIndex } from '../tooling/render.ts';
+import { expandSessionComponents, sessionsIndex } from '../tooling/render.ts';
+import { sessionContractViolations, sessionPairViolations } from '../tooling/session-contract.ts';
 
 const chapter = (lang: 'es' | 'en') =>
   readFileSync(`site/content/canonical/PA-S002-theory-${lang}.md`, 'utf8');
 const htmlChapter = (lang: 'es' | 'en') =>
   readFileSync(`site/content/canonical/PA-S002-session-${lang}.html`, 'utf8');
 
-test('PA-S002 replaces the old route with the bilingual handoff HTML and keeps structural parity', () => {
+function fragmentText(node: DefaultTreeAdapterTypes.Node): string {
+  if (node.nodeName === '#text' && 'value' in node) return node.value;
+  return 'childNodes' in node ? node.childNodes.map(fragmentText).join('') : '';
+}
+
+test('PA-S002 preserves authored Spanish paragraphs, links, code, and study criteria', () => {
+  const supplied = readFileSync('session-inputs/PA-S002-ES.html', 'utf8');
+  const rendered = renderS002Html(htmlChapter('es'), 'es', '/');
+  const visible = fragmentText(parseFragment(rendered)).replace(/\s+/g, ' ');
+  const paragraphs = [...supplied.matchAll(/<p(?:\s[^>]*)?>([\s\S]*?)<\/p>/g)]
+    .map((match) => match[1]!)
+    .filter(
+      (markup) =>
+        markup.trim() &&
+        !/<a\b|<strong>Ejemplo:|<input\b/.test(markup) &&
+        !/^Pregunta(?: de estudio)?:[\s\S]*Respuesta:/.test(
+          fragmentText(parseFragment(markup)).trim(),
+        ),
+    )
+    .map((markup) => fragmentText(parseFragment(markup)).replace(/\s+/g, ' ').trim())
+    .filter((value) => value.length > 10);
+  assert.ok(paragraphs.length >= 100);
+  for (const paragraph of paragraphs)
+    assert.ok(visible.includes(paragraph), `Spanish paragraph missing: ${paragraph.slice(0, 90)}`);
+  for (const [, href] of supplied.matchAll(/<a\s+href="([^"]+)"/g))
+    if (href !== '#structure')
+      assert.ok(rendered.includes(`href="${href}"`), `link missing: ${href}`);
+  const authoredCode = [...supplied.matchAll(/<pre><code>([\s\S]*?)<\/code><\/pre>/g)];
+  assert.equal(authoredCode.length, 11);
+  for (const [, code] of authoredCode)
+    assert.ok(visible.includes(fragmentText(parseFragment(code!)).replace(/\s+/g, ' ').trim()));
+  for (const group of ['review', 'success'])
+    for (let index = 1; index <= 7; index++)
+      assert.match(
+        rendered,
+        new RegExp(`data-study-id="PA-S002:${group}:${String(index).padStart(2, '0')}"`),
+      );
+});
+
+test('PA-S002 publishes the new bilingual source through declared components', () => {
   const spanish = htmlChapter('es');
   const english = htmlChapter('en');
   assertS002HtmlPair(spanish, english);
+  assert.equal(
+    createHash('sha256').update(readFileSync('session-inputs/PA-S002-ES.html')).digest('hex'),
+    '6326ac9afae54277c7e73e8126d5ba87e842e993990e6fbc3f6360d6ece18f65',
+  );
+  assert.doesNotMatch(spanish + english, /<style\b|<script\b/i);
+  const renderedPair = {
+    es: renderS002Html(spanish, 'es', '/'),
+    en: renderS002Html(english, 'en', '/'),
+  };
+  assert.deepEqual(sessionPairViolations(renderedPair.es, renderedPair.en, 'PA-S002'), []);
   for (const lang of ['es', 'en'] as const) {
-    const rendered = renderS002Html(htmlChapter(lang), lang, '/');
+    const rendered = renderedPair[lang];
     assert.match(rendered, new RegExp(`/${lang}/sessions/PA-S002/`));
     assert.match(
       rendered,
-      /<main id="main-content">[\s\S]*<article class="canonical-theory session-source">/,
+      /<main id="main-content">[\s\S]*<article class="canonical-theory session-source"/,
     );
     assert.match(
       rendered,
-      /<nav aria-labelledby="toc-heading"><h2 class="sr-only" id="toc-heading">/,
+      /<nav aria-labelledby="toc-heading">\s*<h2 class="sr-only" id="toc-heading">/,
     );
-    assert.match(rendered, /<div class="page-intro"><h1>Monorepo/);
-    assert.match(rendered, /<details class="toc" id="table-of-contents"><summary>/);
-    assert.match(rendered, /<p class="lead">\s*(?:Decidir cuándo conviene|Decide when)/);
+    assert.match(rendered, /<div class="page-intro">[\s\S]*<h1>Monorepos/);
+    assert.match(rendered, /<details class="toc" id="table-of-contents">[\s\S]*<summary>/);
+    assert.match(
+      rendered,
+      /<p class="lead">\s*(?:Diseñar un repositorio|To design a multi-project)/,
+    );
     assert.doesNotMatch(rendered, /Borrador de revisión|Revision draft/);
     assert.equal((rendered.match(/class="toc-fab"/g) ?? []).length, 1);
-    assert.match(rendered, /class="session-intro-component" id="estimated-time"/);
-    assert.match(rendered, /class="session-intro-component" id="objective"/);
-    assert.match(
-      rendered,
-      /<h2[^>]*><span class="sr-only">(?:Sección|Section) 1\. <\/span><span class="section-number" aria-hidden="true">(?:Sección|Section) 1<\/span>/,
-    );
-    assert.match(
-      rendered,
-      /<h2[^>]*class="section-heading"[^>]*><span class="sr-only">(?:Sección|Section) 2\. <\/span><span class="section-number" aria-hidden="true">(?:Sección|Section) 2<\/span><span class="section-title">/,
-    );
+    assert.match(rendered, /id="estimated-time"[\s\S]*class="session-intro-component"/);
+    assert.match(rendered, /id="objective"[\s\S]*class="session-intro-component"/);
+    assert.match(rendered, /class="section-number" aria-hidden="true">(?:Sección|Section) 1/);
     assert.match(rendered, /data-widget="decision-matrix"/);
     assert.match(rendered, /data-study-id="PA-S002:success:/);
     assert.match(rendered, /class="concept-example-disclosure"/);
-    assert.doesNotMatch(rendered, /--accent:#9b1c35/);
-    assert.doesNotMatch(rendered, /<script>\s*const scopes = JSON\.parse/);
+    assert.match(rendered, /data-two-select-simulator/);
+    assert.match(rendered, /data-weighted-matrix/);
+    assert.match(rendered, /<noscript>/);
+    assert.doesNotMatch(rendered, /<ui-[a-z]/);
+    assert.deepEqual(sessionContractViolations(rendered, 'PA-S002', lang), []);
+    assert.equal(
+      (expandSessionComponents(htmlChapter(lang)).match(/data-widget="/g) ?? []).length,
+      31,
+    );
   }
 });
 

@@ -1,0 +1,25 @@
+<section
+  data-section="estimated-time"
+  id="estimated-time"
+  aria-labelledby="estimated-time-heading"
+  class="session-intro-component"
+>
+  <h2 id="estimated-time-heading">{{title}}</h2>
+  <div class="session-table-scroll" tabindex="0" role="region" aria-label="{{regionLabel}}">
+    <table>
+      <caption>
+        {{title}}
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">{{activityHeader}}</th>
+          <th scope="col">{{timeHeader}}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{bodyRows}}
+      </tbody>
+    </table>
+  </div>
+  <p>{{description}}</p>
+</section>
