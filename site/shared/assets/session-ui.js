@@ -672,7 +672,10 @@
       label:
         authoredLegendItems.find((item) => item.tone === tone)?.label || diagramToneLabels[tone],
     }));
-    if (categories.length || svg.querySelector('.diagram-arrow')) {
+    if (
+      !figure.querySelector('.diagram-legend, .session-map-legend') &&
+      (categories.length || svg.querySelector('.diagram-arrow'))
+    ) {
       const legend = document.createElement('ul');
       legend.className = 'diagram-legend';
       legend.setAttribute(
@@ -1568,7 +1571,15 @@
           const index = Number(select.value) || 0;
           const selected = items[index];
           if (!selected) return;
-          const related = (relations[selected[0]] || [])
+          let scopedRelations = relations;
+          if (widget.dataset.relations) {
+            try {
+              scopedRelations = JSON.parse(widget.dataset.relations);
+            } catch {
+              scopedRelations = relations;
+            }
+          }
+          const related = (scopedRelations[selected[0]] || [])
             .map((id) => items.findIndex((item) => item[0] === id))
             .filter((relatedIndex) => relatedIndex >= 0 && relatedIndex !== index)
             .slice(0, 2);
@@ -1788,6 +1799,65 @@
       }
     });
   }
+  session.querySelectorAll('[data-two-select-simulator]').forEach((widget) => {
+    const first = widget.querySelector('[data-simulator-first]');
+    const second = widget.querySelector('[data-simulator-second]');
+    const output = widget.querySelector('.panel');
+    if (!first || !second || !output) return;
+    let outcomes;
+    try {
+      outcomes = JSON.parse(widget.dataset.outcomes || '{}');
+    } catch {
+      return;
+    }
+    const render = () => {
+      output.textContent = outcomes[`${first.value}|${second.value}`] || '';
+    };
+    first.addEventListener('change', render);
+    second.addEventListener('change', render);
+    render();
+  });
+  session.querySelectorAll('[data-weighted-matrix]').forEach((widget) => {
+    const first = widget.querySelector('[data-weight="a"]');
+    const second = widget.querySelector('[data-weight="b"]');
+    const barA = widget.querySelector('[data-bar="a"]');
+    const barB = widget.querySelector('[data-bar="b"]');
+    const output = widget.querySelector('.panel');
+    if (!first || !second || !barA || !barB || !output) return;
+    let scores;
+    let labels;
+    try {
+      scores = JSON.parse(widget.dataset.scores || '[]');
+      labels = JSON.parse(widget.dataset.resultLabels || '{}');
+    } catch {
+      return;
+    }
+    const render = () => {
+      const a = Number(first.value);
+      const b = Number(second.value);
+      const total = a + b;
+      if (!total) {
+        output.textContent = labels.noWeights;
+        barA.value = 0;
+        barB.value = 0;
+        return;
+      }
+      const resultA = (scores[0][0] * a + scores[0][1] * b) / total;
+      const resultB = (scores[1][0] * a + scores[1][1] * b) / total;
+      const winner =
+        resultA === resultB
+          ? labels.tie
+          : resultA > resultB
+            ? labels.alternativeA
+            : labels.alternativeB;
+      output.textContent = `${labels.weightA} ${a}; ${labels.weightB} ${b}. ${labels.alternativeA} ${resultA.toFixed(2)}/5; ${labels.alternativeB} ${resultB.toFixed(2)}/5. ${labels.preference}: ${winner}. ${labels.disclaimer}`;
+      barA.value = resultA;
+      barB.value = resultB;
+    };
+    first.addEventListener('input', render);
+    second.addEventListener('input', render);
+    render();
+  });
   const mapDetailPanelFor = (widget) =>
     widget.querySelector('.widget-panel, .panel, .widget-output, [aria-live="polite"]');
   const ensureMapDetailId = (widget, panel) => {
@@ -3889,6 +3959,267 @@
             : `${uiText.first}${scored[0].name}${uiText.difference}${(scored[0].score - scored[1].score).toFixed(2)}${uiText.noProductionEvidence}`;
         };
         inputs.forEach((input) => input.addEventListener('input', render));
+        render();
+      }
+    }
+  }
+})();
+(() => {
+  if (!globalThis.location.pathname.includes('/sessions/PA-S007/')) return;
+  const en = document.documentElement.lang.startsWith('en');
+  const graph = (svg, names, links, selected, callback) => {
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    const ns = 'http://www.w3.org/2000/svg';
+    const make = (tag, attrs, text) => {
+      let el = document.createElementNS(ns, tag);
+      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+      if (text !== undefined) el.textContent = text;
+      svg.appendChild(el);
+      return el;
+    };
+    const primary = names[selected],
+      neighbors = [
+        names[(selected + 1) % names.length],
+        names[(selected + names.length - 1) % names.length],
+      ];
+    const visible = [primary, ...new Set(neighbors)].slice(0, 3),
+      positions = [
+        [18, 10],
+        [18, 90],
+        [18, 170],
+      ];
+    for (let i = 1; i < visible.length; i++) {
+      make('path', {
+        d: `M160 56 L160 ${positions[i][1] - 7}`,
+        stroke: 'var(--accent)',
+        'stroke-width': 2,
+        fill: 'none',
+      });
+      make(
+        'text',
+        { x: 180, y: positions[i][1] - 14, fill: 'var(--accent)', 'font-size': 11 },
+        i === 1 ? links[0] : links[1],
+      );
+    }
+    visible.forEach((name, i) => {
+      let node = document.createElementNS(ns, 'g');
+      node.setAttribute('role', 'button');
+      node.setAttribute('tabindex', '0');
+      node.setAttribute('aria-label', `${en ? 'Select' : 'Seleccionar'} ${name}`);
+      node.setAttribute('aria-pressed', String(i === 0));
+      node.setAttribute('data-node', name);
+      let rect = document.createElementNS(ns, 'rect');
+      let [x, y] = positions[i];
+      for (let [key, val] of Object.entries({
+        x,
+        y,
+        width: 284,
+        height: 48,
+        rx: 8,
+        fill: i === 0 ? 'var(--accent)' : 'var(--soft)',
+        stroke: 'var(--accent)',
+      }))
+        rect.setAttribute(key, val);
+      node.appendChild(rect);
+      let t = document.createElementNS(ns, 'text');
+      t.setAttribute('x', '160');
+      t.setAttribute('y', String(y + 30));
+      t.setAttribute('text-anchor', 'middle');
+      t.setAttribute('fill', i === 0 ? 'var(--surface)' : 'var(--ink)');
+      t.setAttribute('font-size', '13');
+      t.textContent = name;
+      if (name.length > 35) {
+        t.setAttribute('textLength', '260');
+        t.setAttribute('lengthAdjust', 'spacingAndGlyphs');
+      }
+      node.appendChild(t);
+      svg.appendChild(node);
+      node.addEventListener('click', () => callback(names.indexOf(name)));
+      node.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter' || ev.key === ' ') {
+          ev.preventDefault();
+          callback(names.indexOf(name));
+          [...svg.querySelectorAll('g[data-node]')]
+            .find((candidate) => candidate.getAttribute('data-node') === name)
+            ?.focus?.();
+        }
+      });
+    });
+  };
+  for (const root of document.querySelectorAll('[data-studio-scope]')) {
+    const definitions = new Map(
+      [...document.querySelectorAll('[data-concept]')].map((el) => [
+        el.dataset.conceptId,
+        {
+          name: el.querySelector('dt')?.textContent ?? '',
+          definition: el.querySelector('[data-definition]')?.textContent ?? '',
+          example: el.querySelector('[data-example]')?.textContent ?? '',
+        },
+      ]),
+    );
+    const ids = [
+      ...new Set(
+        (root.querySelector('[data-widget="mind-map"]')?.dataset.coverage ?? '')
+          .split(' ')
+          .filter(Boolean),
+      ),
+    ];
+    const items = ids.map((id) => definitions.get(id)).filter(Boolean);
+    for (const w of root.querySelectorAll('[data-widget]')) {
+      const kind = w.dataset.widget;
+      if (kind === 'mind-map') {
+        let sel = w.querySelector('select'),
+          panel = w.querySelector('.panel'),
+          svg = w.querySelector('svg');
+        const render = () => {
+          let i = Number(sel.value),
+            it = items[i];
+          if (!it) return;
+          graph(
+            svg,
+            items.map((a) => a.name.replace(/:$/, '')),
+            en ? ['depends on', 'relates to'] : ['depende de', 'se relaciona con'],
+            i,
+            (j) => {
+              sel.value = String(j);
+              render();
+            },
+          );
+          panel.textContent = en
+            ? `${it.name} ${it.definition} ${it.example} Relations: compare with ${items[(i + 1) % items.length].name} and ${items[(i + items.length - 1) % items.length].name}. See the chapter sources.`
+            : `${it.name} ${it.definition} ${it.example} Relaciones: compara con ${items[(i + 1) % items.length].name} y ${items[(i + items.length - 1) % items.length].name}. Consulta las fuentes del capítulo.`;
+        };
+        sel.addEventListener('change', render);
+        render();
+      } else if (kind === 'flashcards') {
+        let i = 0,
+          open = false;
+        const p = w.querySelector('.prompt'),
+          answer = w.querySelector('.panel'),
+          counter = w.querySelector('.counter'),
+          prev = w.querySelector('.prev'),
+          next = w.querySelector('.next'),
+          flip = w.querySelector('.flip');
+        const render = () => {
+          let it = items[i];
+          if (!it) return;
+          counter.textContent = `${i + 1} / ${items.length}`;
+          p.textContent = en
+            ? `What does ${it.name} mean, and what changes in its example?`
+            : `¿Qué significa ${it.name} y qué cambia en su ejemplo?`;
+          answer.textContent = `${it.definition} ${it.example}`;
+          answer.hidden = !open;
+          flip.textContent = open
+            ? en
+              ? 'Hide answer'
+              : 'Ocultar respuesta'
+            : en
+              ? 'Show answer'
+              : 'Mostrar respuesta';
+          flip.setAttribute('aria-expanded', String(open));
+          prev.disabled = i === 0;
+          next.disabled = i === items.length - 1;
+        };
+        prev.addEventListener('click', () => {
+          i--;
+          open = false;
+          render();
+        });
+        next.addEventListener('click', () => {
+          i++;
+          open = false;
+          render();
+        });
+        flip.addEventListener('click', () => {
+          open = !open;
+          render();
+        });
+        render();
+      } else if (kind === 'simulator') {
+        const scenario = w.querySelector('.scenario'),
+          count = w.querySelector('.count'),
+          panel = w.querySelector('.panel'),
+          bar = w.querySelector('.mini-graph');
+        function render() {
+          let n = Number(count.value),
+            v = scenario.value;
+          let state =
+            v === 'failure' ? 'error' : v === 'empty' || n === 0 ? 'sin-fuentes' : 'lista';
+          panel.textContent = en
+            ? `Input: ${v === 'valid' ? 'valid response' : v === 'empty' ? 'no content' : 'service unavailable'}; verified references: ${n}. Output: ${state === 'lista' ? 'ready' : state === 'sin-fuentes' ? 'no sources' : 'error'}. ${state === 'lista' ? 'The content and at least one verified citation allow the proposal to be presented, not approved.' : state === 'error' ? 'There is no usable response: the contract reports a recoverable failure.' : 'Content or evidence is missing: the suggestion cannot be presented as supported.'}`
+            : `Entrada: ${v === 'valid' ? 'respuesta válida' : v === 'empty' ? 'sin contenido' : 'servicio caído'}; referencias verificadas: ${n}. Salida: ${state}. ${state === 'lista' ? 'El contenido y al menos una cita comprobada permiten presentar la propuesta, no aprobarla.' : state === 'error' ? 'No existe respuesta utilizable: el contrato informa fallo recuperable.' : 'Falta contenido o evidencia: se impide presentar una sugerencia como respaldada.'}`;
+          bar.style.background = `linear-gradient(90deg,var(--accent) ${v === 'valid' ? (n / 3) * 100 : 0}%,transparent ${v === 'valid' ? (n / 3) * 100 : 0}%)`;
+        }
+        scenario.addEventListener('change', render);
+        count.addEventListener('input', render);
+        render();
+      } else if (kind === 'architecture-explorer') {
+        let sel = w.querySelector('select'),
+          svg = w.querySelector('svg'),
+          panel = w.querySelector('.panel'),
+          names = [...sel.options].map((o) => o.textContent);
+        const render = () => {
+          let i = Number(sel.value);
+          graph(
+            svg,
+            names,
+            en ? ['requests', 'depends on'] : ['solicita', 'depende de'],
+            i,
+            (j) => {
+              sel.value = String(j);
+              render();
+            },
+          );
+          panel.textContent = en
+            ? `${names[i]}: ${i === 0 ? 'starts the request and presents a state; input: user action; output: accessible view.' : i === names.length - 1 ? 'resolves the final dependency; input: module contract; output: data or error.' : 'protects a transformation; input: previous request; output: validated state or contract.'} Directed relation: ${i < names.length - 1 ? names[i] + ' → ' + names[i + 1] : names[i] + ' receives a request from ' + names[i - 1]}. Hypothetical design.`
+            : `${names[i]}: ${i === 0 ? 'inicia la solicitud y presenta un estado; entrada: acción del usuario; salida: vista accesible.' : i === names.length - 1 ? 'resuelve la dependencia final; entrada: contrato del módulo; salida: dato o error.' : 'protege una transformación; entrada: solicitud anterior; salida: estado o contrato validado.'} Relación dirigida: ${i < names.length - 1 ? names[i] + ' → ' + names[i + 1] : names[i] + ' recibe solicitud de ' + names[i - 1]}. Diseño hipotético.`;
+        };
+        sel.addEventListener('change', render);
+        render();
+      } else if (kind === 'decision-matrix') {
+        let inputs = [...w.querySelectorAll('[data-weight]')],
+          panel = w.querySelector('.panel'),
+          bars = w.querySelector('.bars'),
+          choices = [
+            [en ? 'Local function' : 'Función local', [5, 2, 5]],
+            [en ? 'Internal module' : 'Módulo interno', [4, 4, 4]],
+            [en ? 'Published package' : 'Paquete publicado', [2, 5, 1]],
+          ];
+        function render() {
+          let weights = inputs.map((x) => Number(x.value)),
+            total = weights.reduce((a, b) => a + b, 0);
+          bars.replaceChildren();
+          if (total === 0) {
+            panel.textContent = en
+              ? 'All weights are zero: there is no ranking. Assign at least one criterion.'
+              : 'Todos los pesos son cero: no existe ranking. Asigna al menos un criterio.';
+            return;
+          }
+          let results = choices
+              .map(([name, marks]) => ({
+                name,
+                score: marks.reduce((a, v, i) => a + v * weights[i], 0) / total,
+              }))
+              .sort((a, b) => b.score - a.score),
+            tops = results.filter((r) => Math.abs(r.score - results[0].score) < 1e-10);
+          panel.textContent = en
+            ? `Weights: ${weights.join(', ')}; ranking: ${results.map((r) => r.name + ' ' + r.score.toFixed(2)).join(' > ')}. ${tops.length > 1 ? 'Tie for first place; review additional constraints.' : results[0].name + ' is the best fit under these assumptions, but the ranking is not empirical evidence.'}`
+            : `Pesos: ${weights.join(', ')}; clasificación: ${results.map((r) => r.name + ' ' + r.score.toFixed(2)).join(' > ')}. ${tops.length > 1 ? 'Empate en el primer lugar; revisa restricciones adicionales.' : results[0].name + ' encaja mejor bajo estos supuestos, pero el ranking no es evidencia empírica.'}`;
+          results.forEach((r) => {
+            let p = document.createElement('p'),
+              bar = document.createElement('progress');
+            bar.max = 5;
+            bar.value = r.score;
+            bar.setAttribute(
+              'aria-label',
+              `${r.name}: ${r.score.toFixed(2)} ${en ? 'out of' : 'de'} 5`,
+            );
+            p.textContent = `${r.name}: ${r.score.toFixed(2)} / 5`;
+            p.appendChild(bar);
+            bars.appendChild(p);
+          });
+        }
+        inputs.forEach((x) => x.addEventListener('input', render));
         render();
       }
     }

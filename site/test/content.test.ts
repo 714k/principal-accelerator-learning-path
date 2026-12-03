@@ -314,7 +314,7 @@ test('PA-S001 structural sections stay unboxed and every synthesis uses card row
   }
   assert.match(
     siteCss,
-    /ul:not\(\.success-study-list\):not\(\.studio-coverage\):not\(\.references\):not\(\.resource-link-list\)/,
+    /ul:not\(\.study-list\):not\(\.success-study-list\):not\(\.studio-coverage\):not\(\.references\)/,
   );
   assert.match(
     siteCss,

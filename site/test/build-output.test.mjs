@@ -25,7 +25,7 @@ test('session routes load shared UI assets and PA-S001 uses the supplied landmar
     );
   }
   for (const lang of ['es', 'en']) {
-    for (const session of ['PA-S001', 'PA-S002', 'PA-S003', 'PA-S004', 'PA-S005']) {
+    for (const session of ['PA-S001', 'PA-S002', 'PA-S003', 'PA-S004', 'PA-S005', 'PA-S007']) {
       const html = readFileSync(`dist/${lang}/sessions/${session}/index.html`, 'utf8');
       assert.ok(html.includes(`<link rel="stylesheet" href="${base}assets/session-ui.css">`));
       assert.ok(html.includes(`<script defer src="${base}assets/session-ui.js"></script>`));
@@ -47,23 +47,30 @@ test('session routes load shared UI assets and PA-S001 uses the supplied landmar
   }
 });
 
-test('success criteria render as five independent study cards in both locales', () => {
+test('success criteria render as independent study cards in both locales', () => {
   for (const lang of ['es', 'en']) {
-    for (const session of ['PA-S001', 'PA-S002', 'PA-S004', 'PA-S005']) {
+    for (const session of ['PA-S001', 'PA-S002', 'PA-S004', 'PA-S005', 'PA-S007']) {
       const html = readFileSync(`dist/${lang}/sessions/${session}/index.html`, 'utf8');
       const start = html.indexOf('id="success-criteria"');
       assert.ok(start >= 0, `${lang}/${session}: missing success criteria`);
       const section = html.slice(start, html.indexOf('</section>', start));
       assert.match(section, /<ul class="success-study-list">/);
+      const successList = section.match(/<ul class="success-study-list">[\s\S]*?<\/ul>/)?.[0];
+      assert.ok(successList, `${lang}/${session}: missing success-criteria list`);
       const cards = [
-        ...section.matchAll(/<li>\s*<label\b[^>]*>\s*<input\b[^>]*data-study-id="([^"]+)"/g),
+        ...successList.matchAll(/<li>\s*<label\b[^>]*>\s*<input\b[^>]*data-study-id="([^"]+)"/g),
       ];
-      assert.equal(cards.length, 5, `${lang}/${session}: expected five criterion cards`);
-      assert.equal(new Set(cards.map((card) => card[1])).size, 5);
+      const expected = session === 'PA-S002' ? 7 : 5;
+      assert.equal(
+        cards.length,
+        expected,
+        `${lang}/${session}: expected ${expected} criterion cards`,
+      );
+      assert.equal(new Set(cards.map((card) => card[1])).size, expected);
     }
     const s002 = readFileSync(`dist/${lang}/sessions/PA-S002/index.html`, 'utf8');
-    for (let level = 1; level <= 5; level++)
-      assert.match(s002, new RegExp(`data-study-id="PA-S002:success-level:0${level}"`));
+    for (let level = 1; level <= 7; level++)
+      assert.match(s002, new RegExp(`data-study-id="PA-S002:success:0${level}"`));
   }
 });
 
@@ -80,7 +87,10 @@ test('PA-S001 keeps its authored vertical diagrams in both languages', () => {
 
 test('PA-S002 publishes the supplied interactive studio through shared session assets', () => {
   const page = readFileSync('dist/es/sessions/PA-S002/index.html', 'utf8');
-  assert.match(page, /<script type="application\/json" id="studio-data">/);
+  assert.equal((page.match(/data-widget="/g) ?? []).length, 31);
+  assert.match(page, /data-items="/);
+  assert.match(page, /data-two-select-simulator/);
+  assert.match(page, /data-weighted-matrix/);
   assert.match(page, /data-widget="mind-map"/);
   assert.match(page, /data-widget="flashcards"/);
   assert.match(page, /data-widget="simulator"/);
@@ -140,7 +150,10 @@ test('shared diagram, simulator, and architecture explorer styling is normalized
   assert.match(styles, /\.widget\[data-widget='architecture-explorer'\]/);
   assert.match(styles, /\.session-map-node\.is-selected/);
   assert.match(styles, /#global-architecture-svg\s+\.architecture-explorer-edge/);
-  assert.match(styles, /ul:not\(\.success-study-list\)[\s\S]*?:not\(\.session-map-legend\)/);
+  assert.match(
+    styles,
+    /ul:not\(\.study-list\):not\(\.success-study-list\)[\s\S]*?:not\(\.session-map-legend\)/,
+  );
   assert.match(script, /querySelectorAll\('\[data-widget="decision-matrix"\]'\)/);
   assert.match(styles, /\.widget\.session-decision-matrix/);
   assert.match(styles, /table\.decision-matrix-table/);

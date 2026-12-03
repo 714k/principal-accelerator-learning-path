@@ -1,0 +1,14 @@
+<figure data-diagram="{{id}}" class="diagram-card">
+  <picture class="responsive-diagram">
+    <source media="(max-width: 52rem)" srcset="{{mobileSrc}}" />
+    <img class="session-diagram" src="{{desktopSrc}}" alt="{{alt}}" />
+  </picture>
+  <ul class="session-map-legend" aria-label="{{legendLabel}}">
+    {{legendItems}}
+  </ul>
+  <figcaption>{{caption}}</figcaption>
+  <details>
+    <summary>{{sourceLabel}}</summary>
+    <pre><code>{{mermaidSource}}</code></pre>
+  </details>
+</figure>

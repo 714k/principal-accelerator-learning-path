@@ -1,0 +1,17 @@
+<button
+  class="session-flashcard-face"
+  type="button"
+  aria-pressed="{{revealed}}"
+  aria-label="{{toggleLabel}}"
+>
+  <div class="session-flashcard-stage">
+    <div class="session-flashcard-inner">
+      <div class="session-flashcard-side session-flashcard-front" aria-hidden="{{frontHidden}}">
+        <p class="question">{{question}}</p>
+      </div>
+      <div class="session-flashcard-side session-flashcard-back" aria-hidden="{{backHidden}}">
+        <p aria-live="polite" class="panel">{{answer}}</p>
+      </div>
+    </div>
+  </div>
+</button>

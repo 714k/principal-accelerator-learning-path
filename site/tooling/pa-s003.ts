@@ -147,7 +147,7 @@ export function renderS003(source: string, lang: 'es' | 'en', base: string): str
     if (exercise && /^(?:S003-EX-|PA-S003:exercise:)/.test(exercise[1]!)) {
       const id = `PA-S003:exercise:${String(Number(exercise[1]!.match(/\d+$/)?.[0] ?? 0)).padStart(2, '0')}`;
       output.push(
-        `<p class="canonical-study-item"><label><input type="checkbox" data-study-id="${id}"><span><strong>${inline(exercise[1]!)}</strong> ${inline(exercise[2]!)}</span></label></p>`,
+        `<li class="canonical-study-item"><label><input type="checkbox" data-study-id="${id}"><span><strong>${inline(exercise[1]!)}</strong> ${inline(exercise[2]!)}</span></label></li>`,
       );
       continue;
     }
@@ -163,13 +163,19 @@ export function renderS003(source: string, lang: 'es' | 'en', base: string): str
       output.push(`<p class="s003-reference">${inline(bullet[1]!)}</p>`);
       continue;
     }
-    if (/^(?:Al terminar|By the end)\b/i.test(line)) {
+    if (/^(?:Al terminar|By the end|This session develops)\b/i.test(line)) {
       output.push(
         `<div class="session-objective-card"><h2>${lang === 'es' ? 'Objetivo' : 'Objective'}</h2>${paragraph(line)}</div>`,
       );
       continue;
     }
     output.push(paragraph(line));
+  }
+  for (let i = output.length - 1; i >= 0; i--) {
+    if (!output[i]?.startsWith('<li class="canonical-study-item">')) continue;
+    const end = i + 1;
+    while (i > 0 && output[i - 1]?.startsWith('<li class="canonical-study-item">')) i--;
+    output.splice(i, end - i, `<ul class="study-list">${output.slice(i, end).join('')}</ul>`);
   }
   const objectiveIndex = output.findIndex((item) =>
     item.includes('class="session-objective-card"'),

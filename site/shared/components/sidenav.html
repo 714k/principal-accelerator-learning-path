@@ -1,0 +1,29 @@
+<aside
+  class="site-sidebar site-navigation"
+  id="site-navigation"
+  aria-label="{{navigationLabel}}"
+  data-sidebar
+>
+  <div class="sidebar-content">
+    <div class="sidebar-top">
+      <a class="sidebar-brand" href="{{homeHref}}"
+        ><span class="sidebar-logo">{{brandIcon}}</span
+        ><span><strong>Principal Accelerator</strong><small>Learning Path</small></span></a
+      >
+      <button
+        class="site-nav-close"
+        type="button"
+        data-sidebar-close
+        aria-label="{{closeLabel}}"
+        title="{{closeLabel}}"
+      >
+        {{closeIcon}}
+      </button>
+    </div>
+    {{search}}
+    <nav class="curriculum" aria-label="{{curriculumLabel}}" id="site-curriculum">
+      {{navigation}}
+    </nav>
+    <p class="sidebar-foot">{{foot}}</p>
+  </div>
+</aside>

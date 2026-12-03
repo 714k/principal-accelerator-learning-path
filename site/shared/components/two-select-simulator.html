@@ -1,0 +1,24 @@
+<div
+  class="widget"
+  data-widget="simulator"
+  data-two-select-simulator=""
+  data-outcomes="{{outcomes}}"
+>
+  <h5>{{title}}</h5>
+  <p>{{scenario}}</p>
+  <fieldset class="semantic-select">
+    <legend class="sr-only">{{controlsLegend}}</legend>
+    <label
+      >{{firstLabel}}<select data-simulator-first="">
+        {{firstOptions}}
+      </select></label
+    >
+    <label
+      >{{secondLabel}}<select data-simulator-second="">
+        {{secondOptions}}
+      </select></label
+    >
+  </fieldset>
+  <p aria-live="polite" class="panel">{{initialOutput}}</p>
+  <noscript>{{fallback}}</noscript>
+</div>

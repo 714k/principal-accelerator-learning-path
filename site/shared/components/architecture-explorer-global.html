@@ -1,0 +1,23 @@
+<div
+  class="widget"
+  data-coverage="{{coverage}}"
+  data-items="{{items}}"
+  data-widget="architecture-explorer"
+  data-array-widget=""
+>
+  <h4>{{title}}</h4>
+  <p>{{instructions}}</p>
+  <div class="focused-graph">
+    <label
+      >{{selectLabel}}<select class="node-select">
+        {{options}}
+      </select></label
+    >
+    <svg aria-label="{{graphLabel}}" class="focus-svg" role="img" viewBox="0 0 300 182"></svg>
+  </div>
+  <p aria-live="polite" class="panel">{{selectedDetail}}</p>
+  <details>
+    <summary>{{allConceptsLabel}}</summary>
+    {{allConcepts}}
+  </details>
+</div>

@@ -151,6 +151,14 @@ export function searchIndex(
         ? 'Arquitectura de contenido bilingüe, internacionalización, locales, rutas, fallback y accesibilidad'
         : 'Bilingual content architecture, internationalization, locales, routes, fallback, and accessibility',
     },
+    {
+      title: 'PA-S007',
+      context: es ? 'Sesión' : 'Session',
+      href: `${root}sessions/PA-S007/`,
+      text: es
+        ? 'Abstracción, encapsulación, modularidad, contratos públicos, invariantes y límites de módulos'
+        : 'Abstraction, encapsulation, modularity, public contracts, invariants, and module boundaries',
+    },
   ];
   for (const { route, page } of pages) {
     if (page.lang !== lang) throw new Error(`Search page language mismatch: ${route}`);

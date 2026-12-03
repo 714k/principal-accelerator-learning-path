@@ -18,7 +18,14 @@ import {
   generateDiagrams,
   generateInlineMobileDiagrams,
 } from './diagrams.ts';
-import { basePath, renderPage, home, sessionsIndex, projectsIndex } from './render.ts';
+import {
+  basePath,
+  renderPage,
+  home,
+  sessionsIndex,
+  projectsIndex,
+  expandSessionComponents,
+} from './render.ts';
 import { searchIndex } from './search.ts';
 import { renderPortfolio } from '../../apps/portfolio/src/portfolio.ts';
 import { renderS002Html, assertS002HtmlPair } from './pa-s002-html.ts';
@@ -26,6 +33,8 @@ import { renderS001Html, assertS001HtmlPair } from './pa-s001-html.ts';
 import { renderS003 } from './pa-s003.ts';
 import { renderS004Html, assertS004HtmlPair } from './pa-s004-html.ts';
 import { renderS005Html, assertS005HtmlPair } from './pa-s005-html.ts';
+import { renderS007Html, assertS007HtmlPair } from './pa-s007-html.ts';
+import { sessionContractViolations, sessionPairViolations } from './session-contract.ts';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const output = resolve(root, 'dist');
 const base = basePath(process.env.BASE_PATH);
@@ -60,9 +69,14 @@ const s005 = {
   es: readFileSync(resolve(root, 'site/content/canonical/PA-S005-session-es.html'), 'utf8'),
   en: readFileSync(resolve(root, 'site/content/canonical/PA-S005-session-en.html'), 'utf8'),
 };
+const s007 = {
+  es: readFileSync(resolve(root, 'site/content/canonical/PA-S007-session-es.html'), 'utf8'),
+  en: readFileSync(resolve(root, 'site/content/canonical/PA-S007-session-en.html'), 'utf8'),
+};
 assertS002HtmlPair(s002Html.es, s002Html.en);
 assertS004HtmlPair(s004.es, s004.en);
 assertS005HtmlPair(s005.es, s005.en);
+assertS007HtmlPair(s007.es, s007.en);
 const pages = pairs.flatMap((pair) => [pair.es, pair.en]);
 const progress = readFileSync(resolve(root, 'project-sources/07-PROGRESS.md'), 'utf8');
 const status = progress.match(
@@ -120,6 +134,38 @@ try {
   );
   const inlineMobileDiagrams = generateInlineMobileDiagrams(root, sourceSession, generatedRoot);
   generatedDiagrams.push(...inlineMobileDiagrams.files);
+  // Render and validate every session pair before replacing the managed output.
+  const sessionIds = ['PA-S001', 'PA-S002', 'PA-S003', 'PA-S004', 'PA-S005', 'PA-S007'] as const;
+  const renderedSessions = Object.fromEntries(
+    sessionIds.map((id) => [
+      id,
+      Object.fromEntries(
+        (['es', 'en'] as const).map((lang) => [
+          lang,
+          id === 'PA-S001'
+            ? renderS001Html(sourceSession[lang], lang, base)
+            : id === 'PA-S002'
+              ? renderS002Html(s002Html[lang], lang, base)
+              : id === 'PA-S003'
+                ? renderS003(s003[lang], lang, base)
+                : id === 'PA-S004'
+                  ? renderS004Html(s004[lang], lang, base)
+                  : id === 'PA-S005'
+                    ? renderS005Html(s005[lang], lang, base)
+                    : renderS007Html(s007[lang], lang, base),
+        ]),
+      ),
+    ]),
+  ) as Record<(typeof sessionIds)[number], Record<'es' | 'en', string>>;
+  const contractIssues = sessionIds.flatMap((id) => [
+    ...sessionContractViolations(renderedSessions[id].es, id, 'es'),
+    ...sessionContractViolations(renderedSessions[id].en, id, 'en'),
+    ...sessionPairViolations(renderedSessions[id].es, renderedSessions[id].en, id),
+  ]);
+  if (contractIssues.length)
+    throw new Error(
+      `Session UI contract failed (${contractIssues.length} violation(s)):\n${contractIssues.map((issue) => `- ${issue}`).join('\n')}`,
+    );
   const marker = resolve(output, '.pa-generated');
   if (existsSync(output)) {
     if (lstatSync(output).isSymbolicLink()) throw new Error('Refusing symlink dist');
@@ -163,12 +209,28 @@ try {
           sourceSession[lang],
           [
             {
+              id: 'PA-S002',
+              title:
+                lang === 'es'
+                  ? 'Monorepos y estándares de ingeniería'
+                  : 'Monorepos and engineering standards',
+              source: expandSessionComponents(s002Html[lang]),
+            },
+            {
               id: 'PA-S004',
               title:
                 lang === 'es'
                   ? 'Design System, Design Tokens y fundamentos de accesibilidad'
                   : 'Design Systems, Design Tokens, and Accessibility Fundamentals',
-              source: s004[lang],
+              source: expandSessionComponents(s004[lang]),
+            },
+            {
+              id: 'PA-S007',
+              title:
+                lang === 'es'
+                  ? 'Abstracción, encapsulación y modularidad en sistemas de producto'
+                  : 'Abstraction, encapsulation, and modularity in product systems',
+              source: expandSessionComponents(s007[lang]),
             },
           ],
         ),
@@ -179,16 +241,17 @@ try {
       home(lang, base, sessionPair[lang], status, mastery.status, systemsStatus),
     );
     emit(`${lang}/sessions/index.html`, sessionsIndex(lang, base));
-    emit(`${lang}/sessions/PA-S002/index.html`, renderS002Html(s002Html[lang], lang, base));
-    emit(`${lang}/sessions/PA-S003/index.html`, renderS003(s003[lang], lang, base));
-    emit(`${lang}/sessions/PA-S004/index.html`, renderS004Html(s004[lang], lang, base));
-    emit(`${lang}/sessions/PA-S005/index.html`, renderS005Html(s005[lang], lang, base));
+    emit(`${lang}/sessions/PA-S002/index.html`, renderedSessions['PA-S002'][lang]);
+    emit(`${lang}/sessions/PA-S003/index.html`, renderedSessions['PA-S003'][lang]);
+    emit(`${lang}/sessions/PA-S004/index.html`, renderedSessions['PA-S004'][lang]);
+    emit(`${lang}/sessions/PA-S005/index.html`, renderedSessions['PA-S005'][lang]);
+    emit(`${lang}/sessions/PA-S007/index.html`, renderedSessions['PA-S007'][lang]);
     emit(`${lang}/projects/index.html`, projectsIndex(lang, base));
     for (const p of pairs) {
       emit(
         `${lang}/${p.route}/index.html`,
         p.route === 'sessions/PA-S001'
-          ? renderS001Html(sourceSession[lang], lang, base)
+          ? renderedSessions['PA-S001'][lang]
           : renderPage(p[lang], base, p.route, undefined, undefined, inlineMobileDiagrams.assets),
       );
     }
@@ -199,7 +262,7 @@ try {
     progressLineOpen = false;
   }
   console.log(
-    `Built ${12 + pages.length} HTML pages and ${generatedDiagrams.length} SVG diagram source(s) in ${output}; BASE_PATH=${base}; mastery=${mastery.status}.`,
+    `Built ${14 + pages.length} HTML pages and ${generatedDiagrams.length} SVG diagram source(s) in ${output}; BASE_PATH=${base}; mastery=${mastery.status}.`,
   );
 } finally {
   if (progressLineOpen) process.stdout.write('\n');

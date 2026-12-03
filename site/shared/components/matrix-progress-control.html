@@ -1,0 +1,32 @@
+<div class="decision-matrix-progress-control">
+  <progress
+    max="{{max}}"
+    value="{{value}}"
+    data-bar="{{bar}}"
+    data-manual-editor="true"
+    aria-label="{{label}}"
+  ></progress>
+  <button
+    type="button"
+    class="decision-matrix-progress-toggle"
+    aria-expanded="false"
+    aria-controls="{{editorId}}"
+  >
+    {{editLabel}}
+  </button>
+  <div class="decision-matrix-progress-editor" id="{{editorId}}" hidden>
+    <label for="{{editorId}}-value">{{valueLabel}}</label>
+    <input
+      type="number"
+      class="decision-matrix-input decision-matrix-progress-input"
+      id="{{editorId}}-value"
+      min="0"
+      max="{{max}}"
+      step="0.01"
+      value="{{value}}"
+      aria-label="{{inputLabel}}"
+    />
+    <output for="{{editorId}}-value">{{output}}</output>
+    <p class="decision-matrix-manual-note">{{note}}</p>
+  </div>
+</div>
